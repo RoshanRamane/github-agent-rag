@@ -1,0 +1,295 @@
+syntax = "proto3";
+
+import "CoreTypes.proto";
+import "Ophthalmic.proto";
+import "Lens.proto";
+import "Image.proto";
+import "TearFilm.proto";
+import "Zonular.proto";
+import "OCTService.proto";
+
+package com.protobufFactory.Metior;
+
+//------------------------------------------------
+// - Metior Examination Report
+//------------------------------------------------
+
+message Surfaces {
+    Types.ZernikeSurface corneaFront = 1;
+    Types.PointCloud corneaFrontPoints = 11;
+    Types.ZernikeSurface corneaBack = 2;
+    Types.PointCloud corneaBackPoints = 12;
+    Types.ZernikeSurface lensFront = 3;
+    Types.PointCloud lensFrontPoints = 13;
+    Types.ZernikeSurface lensBack = 4;
+    Types.PointCloud lensBackPoints = 14;
+    Types.GridSurface pachymetryMap = 5;
+    Types.GridSurface epithelialMap = 6;
+}
+
+message EyeModelReport
+{
+    message RefractiveIndices {
+        float air = 1;
+        float cornea = 2;
+        float aqueousHumour = 3;
+        float lens = 4;
+        float vitreousHumour = 5;
+        float referenceWavelength = 6;
+    }
+
+    message Biometry {
+        float corneaThickness = 1;
+        float anteriorChamberDepth = 2;
+        float lensThickness = 3;
+        float axialLength = 4;
+    }
+
+    message IOLPosition {
+        Types.Point3D center = 1;
+        Types.Point3D decenter = 2;
+        double rotation = 3;
+        double tiltAngle = 4;
+        double tilt = 5;
+    }
+
+    message SensorFusionCoherence {
+            Types.Quality overallQuality = 1;
+            Types.Quality fixationQuality = 2;
+    }
+
+    Types.OdOs eyeSide = 2;
+    Types.Target eyeType = 3;
+    RefractiveIndices refractiveIndices = 4;
+    Lens.IolSpec iol = 5;  // Filled only if eyeType = PSEUDOPHAKIC
+
+    SensorFusionCoherence coherence = 6;
+    Biometry biometry = 7;
+    Types.Keratometry keratometry = 8;
+    Types.Refraction refraction = 9;
+    Surfaces surfaces = 10;
+    IOLPosition iolPosition = 11; // Filled only if eyeType = PSEUDOPHAKIC
+    repeated Types.Pupillometry correctedPupillometery = 12;
+
+    Types.ImageResource fixationMap = 20;
+}
+
+message AccomodationReport {
+    uint32 durationMs = 1;                 // Total fogging process time in milliseconds from start to stop
+    Types.Toric optoRefraction = 2;        // Refraction settings of the Optometer
+    Types.Toric eyeRefraction = 3;         // Final refraction measurement from the Eye
+    uint64 timestamp = 30;
+}
+
+message OctReport
+{
+    message Slice {
+        enum Volume {
+            NoVolume = 0;
+            Anterior = 1;
+            Retina = 2;
+        }
+        enum Type {
+            NoTag = 0;
+            Horizontal = 1;
+            Sagittal = 2;
+            SteepAxis = 3;
+            FlatAxis = 4;
+            BScan = 5;
+            Other = 10;
+        }
+        enum Axis {
+            NoAxis = 0;
+            X = 1;
+            Y = 2;
+            Z = 3;
+        }
+        message Parameters {
+            Axis slicePlaneNormal = 5;
+            Types.Point3D rotation = 7;
+            Types.Point3D translation = 9;
+        }
+
+        Type type = 1;
+        Volume volume = 2;
+        string name = 5;
+        Parameters parameters = 10;
+        Types.ImageResource image = 20;
+    }
+
+    Surfaces surfaces = 50;
+    Types.ZernikeSurface totalCorneaPower = 51;
+    Types.Keratometry anteriorKeratometry = 52;
+    Types.Keratometry posteriorKeratometry = 53;
+
+    repeated Slice taggedSlices = 20;
+
+    com.protobufFactory.Scientia.OCTService.VolumeFileMeta anteriorVolumeMeta = 25;
+    Types.Identifier anteriorVolumeData = 26;
+
+    com.protobufFactory.Scientia.OCTService.VolumeFileMeta retinalVolumeMeta = 27;
+    Types.Identifier retinalVolumeData = 28;
+
+    uint64 timestamp = 30;
+}
+
+message WavefrontReport
+{
+    message Wavefront {
+        enum Segment {
+            NoPart = 0;
+            TotalEye = 1;
+            TotalCornea = 2;
+            AnteriorCornea = 3;
+            Lenticular = 4;
+        }
+        Segment  segment = 1;
+        Types.Zernikes zernikes = 3;
+        Types.Real pupilSize = 5;   //this should be obsoleted; content replaced by pupil info, then retired from proto
+        Types.Pupil2D pupil = 6;    //pupil size and position in milimiters
+        Types.Toric refraction = 10;
+        Types.Real total = 12;      // rms
+        Types.Real hoa = 14;        // rms
+        Types.Real loa = 16;        // rms
+        Types.Quality quality = 20;
+        Types.ImageResource predictedRetinaPSFImage = 21;   // retina point spread function
+        Types.Quality predictedRetinaPSFImageQuality = 23;
+        Types.ImageResource predictedVisionImage = 22;      // simulation of visual performance
+        Types.Quality predictedVisionImageQuality = 24;
+    }
+
+    Wavefront measuredWavefront = 10;	                // Composite Wavefront Zernike Values
+    repeated Wavefront predictedWavefronts = 40;	    // Composite Wavefront Zernike Values
+
+    Types.ImageResource spotFieldImage = 20;            // of type SpotFieldImage
+    uint64 timestamp = 30;
+}
+
+message ReflectanceTopograpyReport
+{
+    Types.CornealTopography cornealTopography = 1;
+    Types.Keratometry keratometry = 2;
+
+    Types.ImageResource xcamImage = 20;
+    Types.ImageResource lcamImage = 21;
+    Types.ImageResource rcamImage = 22;
+    Types.Quality quality = 30;
+    uint64 timestamp = 31; // Timestamp of the image bundle used for the results
+}
+
+message EctasiaReport
+{
+     enum CurvatureMapType 
+     {
+        NoCurvatureMapType = 0;
+        Tangential = 1;
+        Axial = 2;
+     }
+     message Parameters 
+     {
+        Types.Real centralCurvatureRadius = 1;
+        Types.Range isRadiusRange = 2;
+        Types.Range sraxRadiusRange = 3;
+        Types.Real centralCurvatureWarningLevel = 4;
+        Types.Real meanISWarningLevel = 5;
+        Types.Real sraxWarningLevel = 6;
+     }
+     Types.Parameter centralCorneaSteepening = 1; // in dpt
+     Types.Parameter meanIS = 2; // in dpt
+     Types.Parameter srax = 3; // deg
+     Types.Keratometry.MeasurementType measurementType = 4;
+     CurvatureMapType curvatureMapType = 5; 
+     Parameters config = 6;
+}
+
+message PupillometryReport
+{
+    Types.Pupillometry scotopicPupillometry = 1 [deprecated = true]; //Deprecated as scotopic measurement is never done
+    Types.Pupillometry mesopicPupillometry = 2;
+    Types.Pupillometry photopicPupillometry = 3;
+
+    Types.ImageResource scotopicImage = 20 [deprecated = true]; //Deprecated as scotopic measurement is never done
+    Types.ImageResource mesopicImage = 21;
+    Types.ImageResource photopicImage = 22;
+    Types.ImageResource referenceImage = 23; //White light image in original Metior camera sensor size 
+}
+
+message TearFilmReport {
+    TearFilm.TearFilmMetrics tearfilmMetrics = 1;
+
+    TearFilm.BlinkMetrics blinkMetrics = 2;
+
+    oneof _blink {
+        TearFilm.BlinkAnalysis blinkAnalysis = 10;
+        Types.Identifier blinkAnalysisId = 11;
+    }
+
+    oneof _tearfilm {
+        TearFilm.TearFilmAnalysis tearfilmAnalysis = 20;
+        Types.Identifier tearfilmAnalysisId = 21;
+    }
+}
+
+message ZonularReport
+{
+    Zonular.ZonularMetrics zonularMetrics = 1;
+
+    oneof _zonular {
+        Zonular.ZonularAnalysis zonularAnalysis = 10;
+        Types.Identifier zonularAnalysisId = 11;
+    }
+}
+
+message QualityReport
+{
+    message QValue {
+        oneof types_ {
+            bool bool_ = 1;
+            int64 int64_ = 2;
+            double double_ = 3;
+            string string_ = 4;
+        }
+    }
+
+    message QEntry {
+        string key = 1;
+        QValue value = 2;
+    }
+
+    repeated QEntry entries = 1;
+}
+
+message CornealIrregularityReport {
+    message Metrics {
+        Types.Real sphericalRMin = 1;
+        Types.Real sphericalEccentricity = 2;
+        Types.PolarVector maxDecentration = 5;
+        Types.PolarVector centralAstigmatism = 7;
+        Types.PolarVector peripheralAstigmatism = 9;
+        Types.Real irregularitiesMagnitude = 11;
+        Types.Real Q = 12; // Q value
+    }
+    Types.ImageResource fullSpectrumMap = 1;
+    Types.ImageResource sphericalEquivalentMap = 2;
+    Types.ImageResource decentrationMap = 3;
+    Types.ImageResource regularAstigmatismMap = 4;
+    Types.ImageResource irregularitiesMap = 5;
+    Metrics metrics = 10;
+    Types.ZernikeSurface zernikeSurface = 14; // ZernikeSurface of fullSpectrumMap
+    uint64 timestamp = 30;
+}
+
+message MetiorExaminationDetails {
+    EyeModelReport eyeModelReport = 9;
+    AccomodationReport accomodationReport = 10;
+    OctReport octReport = 11;
+    WavefrontReport wavefrontReport = 12;
+    ReflectanceTopograpyReport reflectanceTopograpyReport = 13;
+    PupillometryReport pupillometryReport = 14;
+    TearFilmReport tearfilmReport = 16;
+    ZonularReport zonularReport = 17;
+    QualityReport qualityReport = 19;
+    CornealIrregularityReport cornealIrregReport = 21;
+    Types.Identifier calibrationCheckReportId = 20;
+    EctasiaReport ectasiaReport = 22;
+}

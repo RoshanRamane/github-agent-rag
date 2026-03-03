@@ -1,0 +1,253 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "Access.proto";
+import "CoreTypes.proto";
+
+// MEMO: Never user a setting directly, ex : NumericalSetting
+//       Every setting should be present in message Setting, if its not, add and use Setting message
+// REASON: Beside other reasons, Settings UI is generated automatically, to distinguish a SettingControl from any control.
+
+enum CharacterSet {
+    NoCharacterSet = 0;
+    Names = 1;
+    Paths = 2;
+    AlphaNumeric = 3;
+    //these are examples, add/change categories as fit
+}
+
+enum UpdatePolicy {
+    Keep = 0;           //keeps the value from existing installation
+    Replace = 1;        //replaces the value from new installer
+    Ask = 2;            //user decision
+}
+
+message SettingInfo {
+    string name = 10;
+    string description = 12;
+    AccessGrants accessGrants = 15;
+    UpdatePolicy updatePolicy = 18;
+}
+
+message NumericalSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    double value = 1;
+    double default = 2;        
+    double min = 3;             //minimum value is inclusive
+    double max = 5;             //maximum value is inclusive
+    double step = 9;            //sampling step for relevant values within the range; use default value as origin
+    uint32 precision = 11;      //number of relevant digits for fractional part representation
+    Unit unit = 12;
+}
+
+message CategoricalSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    int32 value = 1;
+    int32 default = 3;
+    map<int32, string> categories = 5;
+}
+
+message StringSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    string value = 1;
+    string default = 3;
+    CharacterSet allowedSet = 5;
+}
+
+message BooleanSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    bool value = 1;
+    bool default = 2;
+    string trueText = 3;
+    string falseText = 4;
+}
+
+message NumericalRangeSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    double low = 1;
+    double high = 2;
+    double defaultLow = 5;
+    double defaultHigh = 6;
+    double min = 9;             //minimum value is inclusive
+    double max = 10;            //maximum value is inclusive
+    double step = 12;           //sampling step for relevant values within the range; use default value as origin
+    uint32 precision = 14;      //number of relevant digits for fractional part representation
+    Unit unit = 16;
+}
+
+message PasswordSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    string value = 1;
+}
+
+message PathSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    string value = 1;
+    bool isFileSelection = 2;
+    string default = 3;
+}
+
+message MultiSelectCategoricalSetting { // DO NOT USE THIS DIRECTLY, USE MESSAGE SETTING
+    repeated int32 values = 1;
+    repeated int32 defaults = 3;
+    map<int32, string> categories = 5;
+}
+
+message Setting {
+    oneof _setting {
+        NumericalSetting num = 1;
+        CategoricalSetting cat = 2;
+        StringSetting str = 3;
+        MultiSelectCategoricalSetting mcat =4;
+        PathSetting path = 5;
+        PasswordSetting pass = 6;
+        BooleanSetting bool = 7;
+        NumericalRangeSetting numericalRangeSetting = 8;
+    }
+
+    SettingInfo info = 10;
+}
+
+
+message MiscLayoutSettings {
+    Setting displayDualImageOverlay = 1;
+    
+    string name = 20;
+    string description = 21;
+}
+
+message DicomInfoLayoutSettings {
+    Setting displayAccessionNumber = 1;
+    Setting displayScheduledProcedureStepStartDate = 2;
+    Setting displayRequestedProcedureDescription = 3;
+    Setting displayRequestedProcedureCodeSequence  = 4;
+    Setting displayRequestedProcedureId = 5;
+    Setting displayScheduledProcedureStepDescription = 6;
+    Setting displayScheduledProtocolCodeSequence = 7;
+    Setting displayRequestingPhysician = 8;
+    Setting displayReferringPhysicianName  = 9;
+    Setting displayModality = 10;
+    Setting displayScheduledProcedureStepStartTime = 11;
+    Setting displayScheduledStationAETitle = 12;
+    
+    string name = 20;
+    string description = 21;
+}
+
+message MyUserManagement {
+    string name = 30;
+    string description = 31;
+}
+
+message DisplayConventions {
+    enum KeratometerMode {
+        NoKeratometerMode = 0;
+        Diopters = 1; 
+        Millimeters = 2;
+    };
+    
+    enum CylMode {
+        NoCylMode = 0;
+        Minus = 1; 
+        Plus = 2;
+    };
+    
+    enum DateFormat {
+        NoDateFormat = 0;
+        MMddyyyy = 1; 
+        DdMMyyyy = 2;
+    };
+    
+    enum VisualAcuityScale {
+        NoVisualAcuityScale = 0;
+        LogMar = 1; 
+        Feet = 2;
+        Meter = 3;
+        Decimal = 4;
+        LineWidth = 5;
+    };
+
+    enum Language{
+        English = 0;
+        Portuguese = 1;
+        Spanish = 2;
+        Chinesse = 3;
+        Japanese = 4;
+        Korean = 5;
+        German = 6;
+        Byelorussian =7;
+        Dutch = 8;
+        Czech = 9;
+        Danish = 10;
+        Finnish = 11;
+        Francais = 12;
+        Hungarian = 13;
+        Italian = 14;
+        Kazakh = 15;
+        Norwegian = 16;
+        Polish = 17;
+        Romanian = 18;
+        Russian = 19;
+        Slovak = 20;
+        Swedish = 21;
+        Turkish = 22;
+        Ukrainian = 23;
+    };
+
+    enum KeratometerIndex{
+        V1_3315 = 0;
+        V1_332 = 1;
+        V1_336 = 2;
+        V1_3375 = 3;
+        V1_338 = 4;
+    };
+
+    enum PrintToJpeg{
+        Disable = 0;
+        PrintOneJpegPerPdf = 1;
+        PrintOneJpegPerPage = 2;
+    };
+
+    KeratometerMode keratometerMode = 1;
+    CylMode cylMode = 2;
+    DateFormat dateFormat = 3;
+    VisualAcuityScale visualAcuityScale = 4;
+    Language language = 5;
+    Types.Setting keratometerIndex = 6;
+    
+    string name = 30;
+    string description = 31;
+}
+
+message PasswordCriteriaSettings
+{
+    string name = 1;
+    string description = 2;
+
+    Setting ageCriterion = 3;
+    Setting numberOfPasswordKept = 4;
+    Setting numberOfDaysPasswordIsKept = 5;
+    Setting minPasswordLenght = 6;
+    Setting maxPasswordLenght = 7;
+    Setting requireLowercaseCharacters = 8;
+    Setting requireUppercaseCharacters = 9;
+    Setting requireNumberCharacters = 10;
+    Setting requireSpecialCharacters = 11;
+    Setting requireUnderscoreCharacters = 12;
+    Setting requireSpaceCharacters = 13;
+    Setting requireOtherCharacters = 14;
+    Setting maxLoginAttempts = 16;
+    Setting suspensionPeriodInMinutes = 17;
+
+    SettingInfo info = 15;
+}
+
+message MServiceSettings {
+  Setting boardIpAddress = 2;
+  Setting boardPort = 4;
+  Setting boardTimeout = 3;
+  Setting mercuryChannel = 5;
+  Setting userName = 6;
+  Setting userPassword = 7;
+  Setting storePath = 1;
+  Setting storeKey = 8;
+  Setting shadowStorePath = 41;
+  Setting refreshTokenInterval = 9;
+  Setting parallelization = 10;
+  Setting logLevel = 11; 
+  SettingInfo info = 30;
+}

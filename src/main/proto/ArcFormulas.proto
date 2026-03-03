@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package com.protobufFactory.Formulas;
+
+import "CoreTypes.proto";
+import "Nomogram.proto";
+
+enum ArcFormula {
+    NoArcFormula = 0;          //default value for unspecified field
+    AlconNomogram = 1;         
+    UserNomogram = 2;          //allows planning service to decide the choice of singe/paired structure
+    UserNomogramSingle = 4;    //forces the use of single arcuate of user nomogram, if possible
+    UserNomogramPaired = 5;    //forces the use of paired arcuates of user nomogram, if possible
+    LaserArcs = 3;
+    NoArcs = 6;                //explicit request for not calculating any arcuates
+}
+
+message ArcNomogramParameter {
+    Types.ParameterOrigin origin = 1;
+    oneof _nomogramchoice {
+        Nomogram nomogram = 2;
+        Types.Identifier nomogramId = 3;
+    }
+}
+
+message ArcFormulaParameters {
+    Types.Parameter depth = 1;
+    Types.Parameter diameter = 2;
+    Types.Parameter numberOfArcs = 3;     //relevant for ArcFormula = UserNomogram
+    ArcNomogramParameter nomogram = 4;    //relevant when ArcFormula = UserNomogram
+    Types.Parameter laserArcsFactor = 5;  //relevant when ArcFormula = LaserArcs
+}

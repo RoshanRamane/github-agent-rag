@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+import "google/protobuf/any.proto";
+
+enum ColorSpace {
+    COLOR_SPACE_UNKNOWN = 0;
+    BAYER_RGGB = 1;
+    GRAYSCALE = 2;
+    RGB = 3;
+    GRAYSCALE_FLOAT = 4;
+    BAYER_GBRG = 5;
+}
+
+enum DataFormat {
+    NoDataFormat = 0;
+    Jpeg = 1;
+    Raw = 2;
+    HDX = 3;
+}
+
+enum Illumination {    
+	// must have
+	ILLUMINATION_UNKNOWN = 0;
+	
+	// outdated, for backwards compatibility only
+	ILLUMINATION_WHITE_LIGHT = 1;
+	ILLUMINATION_IR = 2;
+	 	
+	// standard workflows (Positioning, Topography, Reference Image, Pupillometry)
+	ILLUMINATION_IR_POSITIONING_XYZ = 3;  // Positioning Illumination
+	ILLUMINATION_IR_TOPOGRAPHY = 4;       // For Topography, fine Positioning, OCT handshake and manual positioning
+	ILLUMINATION_IR_MESOPIC_RI = 5;       // Mesopic IR Pupil (only IR Flood)
+	ILLUMINATION_WL_RI  = 6;              // White Light Reference Image
+	ILLUMINATION_WL_PHOTOPIC_PREP = 7;    // light to get the pupil in the correct position
+	ILLUMINATION_IR_PHOTOPIC_RI = 8;      // Mesopic IR Pupil (only IR Flood)
+   
+   // special workflows
+   ILLUMINATION_IR_BLINK = 9;             // BLINK DETECTION
+   ILLUMINATION_IR_TEARFILM = 10;         // TEAR FILM DETECTION
+   ILLUMINATION_IR_DLT = 11;              // DYNAMIC LENS TRACKING (aka Wobble)
+}
+
+// generic full image container
+message Image {
+    uint32 width = 1;
+    uint32 height = 2;
+    uint32 bpp = 3;                 //bytes per pixel
+    uint32 stride = 4;              //offset in bytes between 2 consecutive image lines
+    double ppmm = 5;                //pixels per milimiter (average value)
+    double par = 10;                //pixel aspect ratio (width in mm / height in mm)
+    ColorSpace colorSpace = 6;
+    Illumination illumination = 9;
+    uint64 timestamp = 7;
+    DataFormat format = 11;
+    Types.SharedMemory sharedMemory = 8; //descriptor for the shared memory blob containing image data
+}
+
+// meta only
+message ImageMeta {
+    uint32 width = 1;
+    uint32 height = 2;
+    uint32 bpp = 3;                 //bytes per pixel
+    uint32 stride = 4;              //offset in bytes between 2 consecutive image lines
+    double ppmm = 5;                //pixels per milimiter (average value)
+    double par = 9;                 //pixel aspect ratio (width in mm / height in mm)
+    ColorSpace colorSpace = 6;
+    Illumination illumination = 10;
+    uint64 timestamp = 7;
+    DataFormat format = 8;
+}
+
+message ImageResource {
+    Types.ImageMeta description = 1;
+    oneof _datachoice {
+        bytes data = 2;
+        Types.Identifier dataId = 9;
+    }    
+}
+
+message ImageSetMeta {
+    uint32 width = 1;
+    uint32 height = 2;
+    uint32 bpp = 3;                 //bytes per pixel
+    uint32 stride = 4;              //offset in bytes between 2 consecutive image lines
+    double ppmm = 5;                //pixels per milimiter (average value)
+    double par = 9;                 //pixel aspect ratio (width in mm / height in mm)
+    ColorSpace colorSpace = 6;
+    Illumination illumination = 11;
+    DataFormat format = 8;
+    bytes header = 10;              //may hold encoding info common for the set (e.g. jpeg coeffs table)
+
+    repeated uint64 timestamps = 12;
+    repeated uint32 dataOffsets = 14;
+    repeated google.protobuf.Any metaInfos = 16;
+}
+
+message ImageSet {
+    ImageSetMeta description = 1;
+
+    oneof _datafield {
+        bytes data = 5;
+        Identifier dataId = 6;
+    }
+}
+
+message StreamImage {
+    Image image = 1;
+    int32 streamId = 2;
+}

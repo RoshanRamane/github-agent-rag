@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+
+message Device {
+    enum Type {
+        NoDevice = 0;
+        Lenstar = 1;
+        ReferenceUnit = 2;
+        ArgosBiometer = 3;
+        Manual = 4;
+        LenSx = 5;
+        DigitalMarkerM = 6;
+        DigitalMarkerL = 7;
+        VisionPlanner = 8;
+        Centurion = 9;
+        VerifEye = 10;
+        DHS = 11;
+        IolMaster500 = 12;
+        IolMaster700 = 13;
+        Metior = 14;
+        EMR = 15;
+        Scientia = 16;
+        Galilei = 17;
+        Optovue = 18;
+        Pentacam = 19;
+        Scheimpflug = 20;
+        SSOCT = 21;
+        CustomDevice = 22;
+        Compass = 23;
+    }
+
+    Type type = 1;
+    Identifier id = 2;
+    string systemVersion = 3;
+    string softwareVersion = 4;
+    string name = 5;
+}

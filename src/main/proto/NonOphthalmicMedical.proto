@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+
+enum FoodAllergyType {
+    NoFoodAllergy = 0;
+    BalsamOfPeruFood = 1;
+    Buckwheat = 2;
+    Celery = 3;
+    Egg = 4;
+    Fish = 5;
+    Fruit = 6;
+    Garlic = 7;
+    Oats = 8;
+    Maize = 9;
+    Milk = 10;
+    Mustard = 11;
+    Peanut = 12;
+    PoultryMeat = 13;
+    RedMeat = 14;
+    Rice = 15;
+    Sesame = 16;
+    Shellfish = 17;
+    Soy = 18;
+    Sulfites = 19;
+    Tatrazine = 20;
+    TreeNut = 21;
+    Wheat = 22;
+    OtherFoodAllergy = 50;
+}
+
+enum MedicalAllergyType {
+    NoMedicalAllergy = 0;
+    BalsamOfPeruMedical = 1;
+    Tetracycline = 2;
+    Dilantin = 3;
+    Tegretol = 4;
+    Penicillin = 5;
+    Cephalosporins = 6;
+    Sulfonamides = 7;
+    NonSteroidalAntiInflammatories = 8;
+    IntravenousContrastDye = 9;
+    LocalAnesthetics = 10;
+    OtherMedicalAllergy  = 50;
+}
+
+enum EnvironmentalAllergyType {
+    NoEnvironmentalAllergy = 0;
+    BalsamOfPeruEnvironmental = 1;
+    Pollen = 2;
+    Cat = 3;
+    Dog = 4;
+    InsectSting = 5;
+    Mold = 6;
+    Perfume = 7;
+    Cosmetics = 8;
+    Semen = 9;
+    Latex = 10;
+    Water = 11;
+    ColdStimuli = 12;
+    HouseDustMite = 13;
+    Nickel = 14;
+    Gold = 15;
+    Chromium = 16;
+    CobaltChloride = 17;
+    Formaldehyde = 18;
+    PhotographicDevelopers = 19;
+    Fungicide = 20;
+    OtherEnvironmentalAllergy = 50;
+}
+
+message Allergy {
+    oneof _allergy {
+        FoodAllergyType foodAllergy = 2;
+        MedicalAllergyType medicalAllergy = 3;
+        EnvironmentalAllergyType environmentAllergy = 4;
+    }
+    string otherAllergyName = 5;
+}
+
+enum NonOphthalmicMedicalConditionType {
+    NoNonOphthalmicMedicalCondition = 0;
+    Cancer = 1;
+    OtherNonOpthalmicMedicalCondition = 50;
+}
+message NonOphthalmicMedicalCondition {
+    NonOphthalmicMedicalConditionType condition = 1;
+    string otherConditionName = 2;
+}
+
+message NonOphthalmicSurgery {
+    string name = 1;
+    Date performedOn = 2;
+}
+
+message DrugPrescription {
+    string name = 1;
+}
+
+message SupplementPrescription {
+    string name = 1;
+}

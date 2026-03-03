@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package com.protobufFactory.Zonular;
+
+import "CoreTypes.proto";
+import "Image.proto";
+
+message ZonularMetrics {
+    // No metrics are provided in initial Metior release
+}
+
+message ZonularAnalysis {
+    message ZonularSequence
+    {
+        Types.ImageSet sequence = 1;
+        Types.Quality sequenceQuality = 2;
+    }
+    repeated ZonularSequence sequences = 1;
+    Types.Quality overallQuality = 2;
+}

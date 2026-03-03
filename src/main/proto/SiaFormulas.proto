@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package com.protobufFactory.Formulas;
+
+import "CoreTypes.proto";
+
+
+//! Sia Formulas act upon a given incision characteristics (width, position) and possibly other patient data (e.g. age) 
+//! and output an estimated SIA value, and possibly other values
+enum SiaFormula {
+    NoSiaFormula = 0;
+    SiaUserDefined = 1;
+    SiaTemporalSuperiorLinear = 2;
+}
+
+message SiaTemporalSuperiorParameters {
+    message Rule {
+        //conditional
+        Types.Range incisionWidthRange = 3;
+        //consequent
+        Types.Parameter temporal = 1;
+        Types.Parameter superior = 2;
+    }
+    repeated Rule rules = 1;
+}
+
+message SiaUserDefinedParameters {
+    message Rule {
+        //conditional (aggregated by logical AND)
+        Types.Range incisionWidthRange = 2;
+        Types.Range incisionPositionRange = 3;
+        //consequent
+        Types.Parameter sia = 1;
+    }
+    repeated Rule rules = 1;
+}
+
+message SiaFormulaParameters {
+    oneof _values {
+        SiaTemporalSuperiorParameters tempSup = 1;
+        SiaUserDefinedParameters userDef = 2;
+    }
+}

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+
+message User {
+    enum Role {
+        NoRole = 0;
+        Technician = 1;
+        Optometrist = 2;
+        Surgeon = 3;
+        ClinicAdmin = 4;
+        ItAdmin = 5;
+        AlconClinical = 8;
+        Service = 6;
+        RnD = 7;
+	}
+    message Delegation {
+        Identifier partner = 1;
+        Role role = 2;
+    };
+
+    repeated Identifier identifiers = 1;
+    bool active = 3;
+    repeated Role roles = 4;
+
+    repeated Delegation delegates = 10;
+    repeated Delegation delegators = 11;
+}

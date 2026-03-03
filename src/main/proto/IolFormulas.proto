@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package com.protobufFactory.Formulas;
+
+import "CoreTypes.proto";
+
+
+enum IolFormula {
+   NoIolFormula = 0;
+   Holladay2 = 1;
+   Holladay1 = 2;
+   HofferQ = 3;
+   SRKT = 4;
+   HolladayR = 5;
+   Haigis = 6;
+   BarrettU2 = 7;               //Barrett[Toric0][TrueK0][Tk0][SAL0]
+   BarrettRX = 8;
+   Berdahl = 10;
+   Barrett = 20;		        //Barrett[Toric0][TrueK0][Tk0][SAL0]
+   BarrettSAL = 21;		        //Barrett[Toric0][TrueK0][Tk0][SAL1]
+   BarrettTk = 22;		        //Barrett[Toric0][TrueK0][Tk1][SAL0]
+   BarrettTkSAL = 23;		    //Barrett[Toric0][TrueK0][Tk1][SAL1]
+   BarrettTrueK = 24;		    //Barrett[Toric0][TrueK1][Tk0][SAL0]
+   BarrettTrueKSAL = 25;	    //Barrett[Toric0][TrueK1][Tk0][SAL1]
+   BarrettTrueKTk = 26;		    //Barrett[Toric0][TrueK1][Tk1][SAL0]
+   BarrettTrueKTkSAL = 27;	    //Barrett[Toric0][TrueK1][Tk1][SAL1]
+   BarrettToric = 28;		    //Barrett[Toric1][TrueK0][Tk0][SAL0]
+   BarrettToricSAL = 29;	    //Barrett[Toric1][TrueK0][Tk0][SAL1]
+   BarrettToricTk = 30;		    //Barrett[Toric1][TrueK0][Tk1][SAL0]
+   BarrettToricTkSAL = 31;	    //Barrett[Toric1][TrueK0][Tk1][SAL1]
+   BarrettToricTrueK = 32;	    //Barrett[Toric1][TrueK1][Tk0][SAL0]
+   BarrettToricTrueKSAL = 33;	//Barrett[Toric1][TrueK1][Tk0][SAL1]
+   BarrettToricTrueKTk = 34;	//Barrett[Toric1][TrueK1][Tk1][SAL0]
+   BarrettToricTrueKTkSAL = 35;	//Barrett[Toric1][TrueK1][Tk1][SAL1]
+}
+
+message BarrettParameters {
+    enum RxMethod {
+        NoRxMethod = 0;
+        ELP = 1;
+        IOL = 2;
+        ELPOrIOL = 3;
+    }
+    Types.Parameter lf = 1;
+    Types.Parameter dm = 2;
+    RxMethod rx = 3;
+}
+
+message HaigisParameters {
+    Types.Parameter a0 = 1;
+    Types.Parameter a1 = 2; 
+    Types.Parameter a2 = 3;
+}
+
+message Holladay1Parameters {
+    Types.Parameter sf = 1;
+}
+
+message Holladay2Parameters {
+    Types.Parameter acd = 1;
+}
+
+message HolladayRParameters {
+    Types.Parameter acd = 1;
+}
+
+message HofferQParameters {
+    Types.Parameter acd = 1;
+}
+
+message SRKTParameters {
+    Types.Parameter acst = 1;
+}
+
+message BerdahlParameters {
+    enum LensModel {
+        NoLensModel = 0;
+        CornealPlane = 1;
+        Generic = 2;
+        BL1UT = 3;
+        DFT = 4;
+        MX60ET = 5;
+        MX60T = 6;
+        SN6AT = 7;
+        SND1T = 8;
+        Staar = 9;
+        SV25T = 10;
+        TFNT = 11;
+        ZCT = 12;
+        ZCU = 13;
+        ZKU = 14;
+        ZLU = 15;
+        ZXT = 16;
+    };
+    LensModel lens = 1;
+    IolFormula iolCylFormula = 2;
+}
+
+message IolFormulaParameters {
+    oneof _values {
+        BarrettParameters barrett = 10;
+        BerdahlParameters berdahl = 19;
+        HaigisParameters haigis = 11;
+        HofferQParameters hofferQ = 17;
+        Holladay1Parameters holladay1 = 12;
+        Holladay2Parameters holladay2 = 13;
+        HolladayRParameters holladayR = 14;
+        SRKTParameters srkt = 15;
+    }
+}
+

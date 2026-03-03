@@ -1,0 +1,371 @@
+﻿syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+import "Lens.proto";
+import "Image.proto";
+import "IolFormulas.proto";
+
+enum OdOs {
+    NoOdOs = 0;
+    OD = 1;
+    OS = 2;
+    OU = 3;
+}
+
+enum PhakiaType {
+    NoPhakiaType = 0;
+    Phakic = 1;
+    Aphakic = 2;
+    Pseudophakic = 3;
+}
+
+enum LightingCondition {
+    NoLightingCondition = 0;
+    Photopic = 1; // WL 
+    Mesopic = 2;  // Dimmer WL
+    Scotopic = 3; // IR
+}
+
+enum OphthalmicCondition {
+    NoCondition = 0;
+    Keratoconus = 1;
+    SiliconeInVitreousCavity = 2;
+    ScleralBuckle = 3;
+    DryEye = 4;
+    OtherPathology = 5;
+
+    //new
+    RetinalDetachment = 6;
+    PunctateKeratitis = 7;
+    AsteroidHyalosis = 8;
+    AdvancedRPEDegeneration = 9;
+    ARMD = 10;
+    CentralCornealScarring = 11;
+    FlomaxPatient = 12;
+    Fuchs = 13;
+    Glaucoma = 14;
+    LargeVitreousFloaters = 15;
+    MapDotDystrophy = 16;
+    PoorPupilDilation = 17;
+
+}
+
+enum SurgeryType {
+    NoSurgeryType = 0;
+    PhakicLensRemoval = 1;
+    PhakicNoLensRemoval = 2;
+    AphakicLensImplant = 4;
+    PseudoPhakicLensImplant = 5;
+    PseudoPhakicExhange = 6;
+    PseudoPhakicTouchUp = 7;
+    PseudoPhakicPiggyback = 8;
+}
+
+enum CataractType {
+    NoCataractType = 0;
+    NuclearSclerotic = 1;
+    Cortical = 2;
+    PosteriorSubcapsular = 3;
+    AnteriorSubcapsular = 4;
+    DiabeticSnowflake = 5;
+    PosteriorPolar = 6;
+    Traumatic = 7;
+    Congenital = 8;
+    Mature = 9;//new
+}
+
+enum CataractGrade {
+    NoGrade = 0;
+    Grade1 = 1;
+    Grade2 = 2;
+    Grade3 = 3;
+    Grade4 = 4;
+}
+
+message EyeState {
+     enum VitreousBody
+    {
+        NoVitreousBody = 0;
+        Normal = 1;
+        GasBubble = 2;
+        SiliconOil = 3;
+    }
+    PhakiaType phakia = 1;
+    VitreousBody vitreousBody = 4;
+    Lens.Material iolMaterial = 3;    
+}
+
+message ContactLens {
+    enum Type {
+        NoType = 0;
+        Soft = 1;
+        GasPermeable = 2;
+    }
+    Type type = 1;
+    int32 discontinuedPeriod = 2;
+    TimeUnit discontinuedPeriodUnit = 3;
+}
+
+
+message VisualAcuityAdditionalAssessment {
+    enum AssessmentType {
+        NoType = 0;
+        Pinhole = 1;
+        BAT = 2;
+        PAM = 3;
+        Other = 4;
+    }
+    AssessmentType type = 1;
+    VisualAcuity visualAcuity = 2;
+}
+
+message VisualAcuity {
+    enum Ability {
+        NoAbility = 0;
+        NoLightPerception = 1;
+        LightPerception = 2;
+        HandMotion = 3;
+        CountingFingers = 4;
+        Reading = 5;
+    }
+    enum Type {
+        NoType = 0;
+        Distance = 1;
+        Intermediate = 2;
+        Near = 3;
+    }
+    Ability level = 1;
+    double decimalValue = 2;
+    Type type = 3;
+}
+
+message OtherTreatment {
+     enum OtherTreatmentType {
+        NoOtherTreatment = 0;
+        CornealInlays = 1;
+        LaserPhotocoagulation = 2;
+        PneumaticRetinopexy = 3;
+        ScleralBuckle = 4;
+        VitrectomySiliconeOil = 5;
+        CornealCrossLinking = 6;
+        CornealTransplant = 7;
+        PTK = 8;
+        Trabeculectomy = 9;
+        Iridectomy = 10;
+        Goniotomy = 11;
+        PterygiumExcision = 12;
+        MacularHoleRepair = 13;
+    }
+    OtherTreatmentType type = 1;
+    Identifier surgeonId = 2;
+}
+
+message Refraction {
+    enum Method {
+        NoMethod = 0;
+        Subjective = 1;
+        Autorefractor = 2;
+        Wavefront = 3;
+        Predicted = 4;
+        Spectacle = 5;
+        Objective = 6;
+        SmartCataractDX = 10;
+    }
+    Real sphere = 1;
+    Real cylinder = 2;
+    Real axis = 3;
+    Real vertex = 4;
+    Method method = 5;
+    Quality quality = 6;
+    Real intermediateAdd = 7;
+    Real nearAdd = 8;
+}
+
+message RefractiveTreatment {
+    enum RefractiveTreatmentType {
+        NoRefractiveTreatment = 0;
+        MyopicLasik = 1;
+        HyperopicLasik = 2;
+        MyopicALK = 3;
+        HyperopicALK = 4;
+        RK_4Cuts = 5;
+        RK_8Cuts = 6;
+        RK_8CutsPlus = 7;
+        RK = 8;
+        PrkAlkLasikEtc = 9;
+    }
+    RefractiveTreatmentType type = 1;
+    Types.Refraction preOpRefraction = 2;
+    Types.Keratometry preOpKeratometry = 3;
+}
+
+enum LensPlacement {
+    NoLensPlacement = 0;
+    InBag = 1;
+    InSulcus = 2;
+    ReverseOpticCapture = 3;
+}
+
+message LensPosition {
+    Anchor centration = 1;
+    Real orientationAxis = 2;
+    Point2D position = 3;
+}
+
+enum Anchor {
+    NoAnchor = 0;
+    CornealApex = 1;
+    Limbus = 2;
+    PhotopicPupil = 3;
+    MesopicPupil = 4;
+    ScotopicPupil = 5;
+    Natural = 6;
+}
+
+message PhacoIncision {
+    double position = 1;        //angular position in degrees of incision center
+    double width = 2;           //dimension in mm
+    Quality quality = 3;
+    bool overlap = 4;
+}
+
+message ArcIncision {
+    double position = 1;        //angular position in degrees of incision center
+    double length = 2;          //arc length in degrees
+    double diameter = 3;        //radial position in mm at which the arc incision is placed
+    double depth = 4;           //percentage of cut depth out of corneal thickness
+    Quality quality = 5;
+    bool overlap = 6;
+}
+
+message CapsuleIncision {
+    Anchor positionOrigin = 1;
+    Point2D position = 2;
+    double diameter = 3;
+}
+
+message CataractTreatment {
+    enum ProcedureType {
+        NoSurgicalProcedure = 0;
+        Flacs = 1;
+        Dml = 2;
+        StandardPhaco = 3;
+        Dmm = 4;
+        Ora = 5;
+        Ngeunity = 6;
+    }
+    Lens.IolSpec iol = 1;
+    LensPosition iolPosition = 22;
+    LensPlacement iolPlacement = 25; 
+    Parameter preOpAnteriorChamberDepth = 2;
+    Parameter preOpLensThickness = 12;
+    Refraction preOpRefraction = 3;
+    Formulas.IolFormula seqFormula = 33;
+    Formulas.IolFormula cylFormula = 34;
+    SurgeryType type = 5;
+    PhacoIncision primaryIncision = 40;
+    repeated PhacoIncision secondaryIncisions = 41;
+    repeated ArcIncision arcIncisions = 42;
+    CapsuleIncision rhexisIncision = 43;    
+    repeated ProcedureType procedures = 44;
+    bool surgeryComplications = 45;
+    ImageResource intraOpRegistrationImage = 46; 
+    ImageResource intraOpFinalizationImage = 47; 
+}
+
+message Meridian {
+    double radius = 1; // in mm
+    double axis = 2;
+    Quality quality = 3;
+}
+
+message Keratometry {
+    enum MeasurementType {
+        NoMeasurementType = 0;
+        Reflectance = 1;
+        ReflectanceSimK = 2;
+        OCTSimK = 3;
+        SensorFusion = 4;
+    }
+    Meridian meridianFlat = 1; 
+    Meridian meridianSteep = 2; 
+    double spotRadius = 3;              //in mm
+    double keratometerIndex = 4;
+    MeasurementType type = 6;
+}
+
+message EyeAngle {
+    double angle = 1;                   //zenith angle (degreees) with respect to (fixation aligned) instrument axis
+    PolarVector cornealPlaneProjection = 2; //magnitude (mm) and angle (deg) of angled axis intersection with corneal plane centered on corneal reflection
+    Quality quality = 3;
+}
+
+message AxialBiometry {
+    enum MeasurementType {
+        NoType = 0;
+        Optical = 1;
+        ApplanationUltrasound = 2;
+        ImmersionUltrasound = 3;
+    }
+
+    Parameter minimalCornealThickness = 10;
+    Parameter centralCornealThickness = 1;
+    Parameter lensThickness = 2;
+    Parameter anteriorChamberDepth = 3;
+    Parameter axialLength = 4;
+    Parameter segmentedAxialLength = 5;
+    MeasurementType type = 6;
+}
+
+message Pupillometry { 
+    LightingCondition lighting = 1;
+    Types.Pupil2D pupil = 12;
+    Types.Pupil3D pupil3D = 2;
+    Types.Limbus3D limbus3D = 3; 
+    Types.Point2D pupilCenterShift = 4;
+    Types.Vector3D visualAxis = 5;
+    EyeAngle angleKappa = 6;
+    EyeAngle angleAlpha = 7;
+    Parameter chordMu = 8;
+    Parameter chordAlpha = 9;
+}
+
+/* new definition */
+message EnFaceBiometry {
+    enum MeasurementType {
+        NoMeasurementType = 0;
+        Video = 1;
+        OCT = 2;
+        Hybrid = 3; //data from both OCT and Video sensors
+    }
+
+    Parameter whiteToWhite = 1;
+    Limbus2D limbus = 2;
+    repeated Pupillometry pupils = 3;
+    CornealApex2D cornealApex = 4;
+    CornealApex2D cornealFixationPurkinje = 5;
+    Point2D thinnestCornealPoint = 20;
+    MeasurementType type = 10;
+}
+/**/
+
+message ReferenceImage {
+    ImageResource image = 1;
+    Limbus2D limbus = 2;
+    Pupil2D pupil = 3;
+    CornealApex2D cornealApex = 4;
+}
+
+message CornealTopography {
+    ZernikeSurface zernikeSurface = 1;
+    PointCloud pointsOnSurface = 2;
+    Pupil2D pupil = 3;
+    Real keratometerIndex = 4;
+}
+
+
+
+
+

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+import "Demographics.proto";
+
+message Patient {
+    repeated Identifier identifiers = 1;
+    Person demographic = 2;
+    Identifier primaryPhysicianId = 3;    
+    Identifier otherPhysicianId =23;
+    Identifier organizationId = 4; 
+    repeated Person contacts = 5;
+    bool active = 6;
+    string accessionNumber = 7; // DCM-010: No MWL, Manual Entry of Patient/Study Demographics
+
+    oneof _referringSite {
+        Identifier referringSiteId = 10;
+        string referringSiteName = 11;
+    }
+    oneof _referringPhysician {
+        Identifier referringPhysicianId = 14;
+        string referringPhysicianName = 15;
+    }
+    bool coManagement = 20;
+    string practice = 22;
+    string facility = 24;
+    bool insurance = 50;
+}

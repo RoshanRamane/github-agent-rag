@@ -1,0 +1,491 @@
+syntax = "proto3";
+
+package com.protobufFactory.Scientia.PatientDataService;
+
+import "CoreTypes.proto";
+import "Patient.proto";
+import "PatientChart.proto";
+import "ExaminationReport.proto";
+import "Reports.proto";
+import "Settings.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/any.proto";
+
+enum ErrorCode {
+	PD_None = 0;
+	PD_Failure = 1;
+	PD_CannotAllocateMemory = 2;
+	PD_ResourceNotFound = 3;
+	PD_InvalidParameters = 6;
+	PD_CannotAccessDatabase = 7;
+	PD_ObjectAlreadyExists = 8;
+	PD_AccessDenied = 9;
+	PD_Busy = 5;
+	PD_NotImplemented = 11;
+	PD_IncompatibleEyeState = 12;
+	PD_NotStarted = 20;
+}
+
+message StartupSettings {
+	Types.MServiceSettings mservice = 1;
+	Types.Setting archive = 206;
+	Types.Setting archiveIntervalSecs = 9; 
+  
+    string name = 15;
+    string description = 16;
+}
+
+//! Describes the level of information detail to be received in PatientChart 
+//! objects with respect to the Patient data
+//! The PatientBriefInfo option does not tranfer seldomly used, yet possibly bulky data
+//! Specifically will not include: 
+//!		-addresses, contacts, telecoms
+enum ContentLevel {
+	NoContentLevel = 0;
+	PatientId = 1;			//! will set PatientChart.patientId (PatientChart.patient member will be null)
+	PatientBriefInfo = 2;	//! will set PatientChart.patient essential data. 
+	PatientFullInfo = 3;	//! will set PatientChart.patient full data.
+}
+
+//-----------------------------------------------------------------------------
+
+//! LastModifiedTimestamp represents the moment of the latest change of 
+//! any of the information related to a PatientChart.
+//! the specified time-interval is inclusive.
+//! Can be used to filter data based on how 'fresh' patient activity is.
+message MatchLastModifiedTimestamp {
+	google.protobuf.Timestamp from = 1;
+	google.protobuf.Timestamp to = 2;
+};
+
+//! Restricts patients based on their assigned surgeon.
+//! If the requester has no delegation rights to some of the specified surgeons, these will be skipped
+//! If the surgeonIds is empty, only patients without an assigned surgeon will be received
+message MatchPrimaryPhysician {
+	repeated Types.Identifier surgeonIds = 1;
+};
+
+//! A simple content filter to be performed server side
+//! A certain text (the 'what') can be matched against one or multiple fields (the 'where')
+//! according to specified rule (the 'how')
+//! WildCard rule admits '*' to represent an arbitrary substring and '?' to represent an arbitary character
+//! If WildCard is specified, '*' and '?' characters need to be escaped if they are to be used as normal characters
+message MatchText {
+	enum Where {
+		NoWhere = 0;
+		PatientFirstName = 1;
+		PatientLastName = 2;
+		PatientFullName = 3;
+		PatientBirthday = 4;
+		SurgeonName  = 10; 
+		LensName = 20;
+		Conditions = 31;
+		Allergies = 32;
+		SurgicalHistory = 33;
+		DeviceName = 40;
+	}
+	enum How {
+		NoHow = 0;
+		Exact = 1;
+		Partial = 2;
+		WildCard = 3;
+	}
+
+	string what = 1;
+	repeated Where where = 2;
+	How how = 3;
+}
+
+//-----------------------------------------------------------------------------
+
+//! Requests all patient charts subject to provided specifications
+//! The specifications are cumulative (logical AND)
+message GetPatientChartsReq {
+	bytes token = 1;
+	MatchLastModifiedTimestamp modifiedWithin = 2; // if not provided, a server-side default will be applied.
+	MatchPrimaryPhysician belongingTo = 3;
+	MatchText containing = 4;
+	ContentLevel contentLevel = 5;
+}
+
+//! The service returns the results into a 
+//! serie ('chartSerie') of PatientChart objects on the service-side black-board
+//! The client can subsequently query the content of the chartSerie 
+//! e.g. using:
+//! var patientChartsList = new List<Scientia.PatientChart>();
+//! Mercury.Retrieve(patientChartsList, 1, 50, 0, true, chartsSerie);
+//! the timestamp of PatientChart objects in chartSerie is the object index (1 based).
+//! Thus, timestamps range is [1 : chartCount]
+message GetPatientChartsRes {
+	uint32 chartsCount = 1;
+	string chartsSerie = 3; //board serie containing messages of type Types.PatientChart
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetPatientChartReq {
+	bytes token = 1;
+	Types.Identifier patientId = 2;
+	ContentLevel contentLevel = 3; 
+}
+
+message GetPatientChartRes {
+	Scientia.PatientChart chart = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message CreatePatientReq {	
+	bytes token = 1;
+	Types.Patient patient = 2;
+}
+
+message CreatePatientRes {
+	Types.Identifier id = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetPatientReq {
+	bytes token = 1;
+	Types.Identifier patientId = 2;
+}
+
+message GetPatientRes {
+	Types.Patient patient = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message UpdatePatientReq {
+	bytes token = 1;
+	Types.Patient patientUpdate = 2; // only set fields will be updated
+}
+
+message UpdatePatientRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemovePatientReq {
+	bytes token = 1;
+	Types.Identifier patientId = 2;
+}
+
+message RemovePatientRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message AddReportReq {
+	bytes token = 1;
+
+	oneof _report {
+		Scientia.CataractPlanReport plan = 2;
+		Scientia.ExaminationReport exam = 3;
+		Scientia.SurgeryReport surgery = 4;
+		Scientia.QuestionaireReport questionaire = 5;
+		Scientia.SubjectiveExaminationReport eval = 7;
+		Scientia.OphthalmicAssesmentReport ophthalmic = 9;
+		Scientia.NonOphthalmicMedicalReport nonophthalmic = 11;
+	}
+}
+
+message AddReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message GetReportRes {
+	google.protobuf.Any report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetReportsReq {
+	bytes token = 1;
+	repeated Types.Identifier reportIds = 2;
+}
+
+message GetReportsRes {
+	message Report {
+		ErrorCode reportError = 1;
+		google.protobuf.Any report = 2;
+	}
+
+	repeated Report reports = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+
+message GetPlanReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message GetPlanReportRes {
+	Scientia.CataractPlanReport report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetExaminationReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message GetExaminationReportRes {
+	Scientia.ExaminationReport report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetSurgeryReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message GetSurgeryReportRes {
+	Scientia.SurgeryReport report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetQuestionaireReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message GetQuestionaireReportRes {
+	Scientia.QuestionaireReport report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetSubjectiveExaminationReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message GetSubjectiveExaminationReportRes {
+	Scientia.SubjectiveExaminationReport report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetOphthalmicReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2; //this is set in the OphtalmicAssesmentReport report.Revision.Id when using SetOphtalmicReportReq
+}
+
+message GetOphthalmicReportRes {
+	Scientia.OphthalmicAssesmentReport report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetNonOphthalmicReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message GetNonOphthalmicReportRes {
+	Scientia.NonOphthalmicMedicalReport report = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemoveReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+
+message RemoveReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemovePlanReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+
+message RemovePlanReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemoveExaminationReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+
+message RemoveExaminationReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemoveSurgeryReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+
+message RemoveSurgeryReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemoveQuestionaireReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+
+message RemoveQuestionaireReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemoveSubjectiveExaminationReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+
+message RemoveSubjectiveExaminationReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemoveOphthalmicReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+
+message RemoveOphthalmicReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message RemoveNonOphthalmicReportReq {
+	bytes token = 1;
+	Types.Identifier reportId = 2;
+}
+
+message RemoveNonOphthalmicReportRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+//! Adds a list of notes to the indicated patient
+//! The note identifier does not need to be set (if set, will be ignored)
+//! Upon succesfull addition, the notes will be available in the PatientChart of patientId
+message AddNotesReq {
+	bytes token = 1;
+
+	Types.Identifier patientId = 3;
+	repeated Types.Note notes = 5;
+}
+
+message AddNotesRes {	
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+//! Removes note noteId from patient patientId.
+message RemoveNoteReq {
+	bytes token = 1;
+
+	Types.Identifier patientId = 3;
+	Types.Identifier noteId = 2;
+}
+
+message RemoveNoteRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetPatientEventsReq {
+    bytes token = 1;
+}
+
+message GetPatientEventsRes {
+    message Event {
+        enum Type {
+            NoType = 0;
+            PatientAdd = 1;
+            PatientDel = 2;
+            PatientSet = 3;
+			ReportAdd = 8;
+			ReportDel = 9;
+			ReportSet = 10;
+			NotesAdd = 15;
+			NotesDel = 16;
+        }
+		Types.Identifier patientId = 1;
+		Type type = 2;
+		Types.Identifier reportId = 3;
+    }
+
+    string eventsSeries = 1;
+    ErrorCode error = 2;
+}
+
+
+//-------------------------------------------------------------------------------------------------
+
+message AliveReq {
+	bytes token = 1;
+}
+
+message AliveRes {
+	string version = 1;
+	ErrorCode error = 3;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+message StopReq {
+	bytes token = 1;
+}
+
+message StopRes {
+	ErrorCode error = 3;
+}
+
+//-------------------------------------------------------------------------------------------------

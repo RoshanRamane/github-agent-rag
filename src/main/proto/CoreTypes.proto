@@ -1,0 +1,487 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "google/protobuf/timestamp.proto";
+
+message Real {
+    double value = 1;
+}
+
+message Integer {
+    int32 value = 1;
+}
+
+message Boolean {
+    bool value = 1;
+}
+
+message Blob {
+    bytes value = 1;
+}
+
+message LString {
+    string id = 1;                      //string resource id. can be used to retrieve desired translation
+    string text = 2;                    //original english text. optional
+
+    message Argument {
+        oneof _type {
+            Integer integer = 1;
+            Real real = 3;
+            Date date = 5;
+            LString lstring = 7;
+        }
+    }
+    repeated Argument parameters = 3;     //parameters that may be referred in text via %[n] specifier
+};
+
+message LStringList {
+    repeated LString strings = 1;
+};
+
+message Point2D {
+    double x = 1;
+    double y = 2;
+}
+
+message QualityPoint2D {
+    double x = 1;
+    double y = 2;
+    Quality quality = 3;
+}
+
+message Point3D {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+}
+
+message QualityPoint3D {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+    Quality quality = 4;
+}
+
+message Tilt3D {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+}
+
+message QualityTilt3D {
+    double x = 1;
+    double y = 2;
+    double z = 3;
+    Quality quality = 4;
+}
+
+message ScanVector {
+    Point3D orig = 1;
+    Point3D dest = 2;
+}
+
+message QualityScanVector {
+    Point3D orig = 1;
+    Point3D dest = 2;
+    Quality quality = 3;
+}
+
+message PolarVector {
+    double magnitude = 1;
+    double angle = 2;
+}
+
+message QualityPolarVector {
+    double magnitude = 1;
+    double angle = 2;
+    Quality quality = 3;
+}
+
+message Vector2D {
+    double azimuth = 1;
+    double elevation = 2;
+}
+
+message QualityVector2D {
+    double azimuth = 1;
+    double elevation = 2;
+    Quality quality = 3;
+}
+
+message Vector3D {
+    double rx = 1;
+    double ry = 2;
+    double rz = 3;
+}
+
+message QualityVector3D {
+    double rx = 1;
+    double ry = 2;
+    double rz = 3;
+    Quality quality = 4;
+}
+
+message Polygon2D {
+    repeated Point2D vertices = 1;
+}
+
+message PolarPolygon {
+    Types.Point2D center = 1;             //center of polar transformation in cartesian coordinates
+    repeated Types.PolarVector vertices = 2; 
+}
+
+message Ellipse2D {
+    Point2D center = 1;
+    double angle = 2;
+    double rMajor = 3;
+    double rMinor = 4;
+}
+
+message QualityEllipse2D {
+    Point2D center = 1;
+    double angle = 2;
+    double rMajor = 3;
+    double rMinor = 4;
+    Quality quality = 5;
+}
+
+message Ellipse3D {
+    Point3D center = 1;
+    Point3D axisMajor = 2;
+    Point3D axisMinor = 3;
+}
+
+message QualityEllipse3D {
+    Point3D center = 1;
+    Point3D axisMajor = 2;
+    Point3D axisMinor = 3;
+    Quality quality = 4;
+}
+
+message Sphere {
+    Point3D center = 1;
+    double radius = 2; //in mm
+}
+
+message Quality {
+    double value = 1; // 0-1 
+    repeated LString reason = 3;
+}
+
+message Toric { 
+    double sphere = 1;
+    double cylinder = 2;
+    double axis = 3;
+}
+
+message Aspheric { 
+    double r1 = 1;
+    double r2 = 2;
+    double k1 = 3;
+    double k2 = 4;
+}
+
+message Zernikes {
+    repeated double zernikes = 1;
+    double zernikeRadius = 2; //in mm
+}
+
+message PointCloud {
+    repeated Point3D points = 1;
+}
+
+message Surface {
+    Point3D position = 1;
+    oneof Shape {
+        Toric toricShape = 2;
+        Aspheric asphericShape = 3;
+        Zernikes coefficients = 4;
+        PointCloud points = 5;
+        GridSurface grid = 6;
+    }
+}
+
+message GridSurface {
+    Types.Range xRange = 1;
+    Types.Range yRange = 2;
+    int32 xResolution = 3; //number of points on x range, closed interval
+    int32 yResolution = 4; //number of points on y range, closed interval
+    repeated float values = 5; //raw-ordered values at above points
+}
+
+message ToricSurface {
+    bool isValid = 1;
+    Point3D position = 2;
+    double sphere = 3;
+    double cylinder = 4;
+    double axis = 5;
+}
+
+message AsphericSurface {
+    bool isValid = 1;
+    Point3D position = 2;
+    double r1 = 3;
+    double r2 = 4;
+    double k1 = 5;
+    double k2 = 6;
+    Tilt3D tilt = 7;
+}
+
+message ZernikeSurface {
+    bool isValid = 1;
+    Zernikes zernikes = 4;
+    oneof _reference {
+        Sphere sphere = 10;
+        Point3D point = 11;
+    }
+}
+
+message PointCloudSurface {
+    bool isValid = 1;
+    Point3D position = 2;
+    repeated Point3D points = 3;
+}
+
+message ReferenceSurface {
+    enum Model {
+        NoModel = 0;
+        Spheric = 1;
+        Aspheric = 2;
+        Toric = 3;
+        Aspherotoric = 4;
+    }
+    Model model = 1;
+    repeated double params = 2;
+    Quality quality = 3;
+}
+
+message Pupil2D {
+    Quality quality = 1;
+    Ellipse2D shape = 2;
+}
+
+message Pupil3D {
+    Quality quality = 1;
+    Ellipse3D shape = 2;
+    Tilt3D tilt = 3;
+}
+
+message Limbus2D {
+    Quality quality = 1;
+    Ellipse2D shape = 2;
+}
+
+message Limbus3D {
+    Quality quality = 1;
+    Ellipse3D shape = 2;
+    Tilt3D tilt = 3;
+}
+
+message CornealApex2D {
+    Point2D position = 1;
+    Quality quality = 2;
+}
+
+message CornealApex3D {
+    Point3D position = 1;
+    Quality quality = 2;
+}
+
+//shared memory blob descriptor
+message SharedMemory {
+    string name = 1;
+    uint64 size = 2;
+}
+
+//generic container for floating point values described by a quality factor
+message QualityValue {
+    double value = 1;
+    double quality = 2;
+}
+
+// Container for a subsystem's version string, used in subsystem responses
+message VersionInfo {
+    string fileVersion = 1;
+}
+
+enum Target {
+    NoTarget = 0;
+    PhakicTarget = 1;
+    AphakicTarget = 2;
+    PseudoPhakicTarget = 3;
+    ArtificialTarget = 4;
+}
+
+enum Gender {
+    NoGender = 0;
+    Male = 1;
+    Female = 2;
+    Any = 3;
+}
+
+enum Unit {
+    NoUnit = 0;
+    Degree = 1;
+    Diopter = 2;
+    Micrometer = 3;
+    Millimeter = 4;
+    Milliliter = 5;
+    Millisecond = 6;
+    Pixel = 7;
+    Second = 8;
+    Megabytes = 9;
+    Hertz = 10;
+    Day = 11;
+    Minute = 12;
+}
+
+enum TimeUnit {
+    NoTimeUnit = 0;
+    Days = 1;
+    Weeks = 2;
+    Months = 3;
+    Years = 4;
+    Hours = 5;
+    Minutes = 6;
+    Seconds = 7;
+}
+
+message Algorithm {
+    string name = 1;
+    string version = 2;
+    repeated Parameter parameters = 3;
+}
+
+message ParameterOrigin {
+    enum Source {
+        NoSource = 0;
+        ManufacturerDefined = 1; 
+        Measured = 2;
+        UserDefined = 3; 
+        LocalOptimized = 4; 
+        GlobalOptimized = 5;
+        Other = 6;
+    }
+    Source source = 1;
+    Algorithm algorithm = 2; //relevant if source exists and is not ManufacturerDefined | UserDefined
+    Identifier reportId = 3; //may link a report detailing the process that generated the parameter (e.g. an optimization report) 
+}
+
+message Parameter {
+    double value = 1;
+    Quality quality = 2;
+    Unit unit = 3;
+    ParameterOrigin origin = 4;
+}
+
+message Date {
+    uint32 year = 1;
+    uint32 month = 2;
+    uint32 day = 3;
+}
+
+message Period {
+    google.protobuf.Timestamp start = 1;
+    google.protobuf.Timestamp end = 2;
+}
+
+message BoardPeriod {
+    uint64 start = 1;
+    uint64 end = 2;
+}
+
+message Range {
+    double min = 1;
+    double max = 2;
+}
+
+
+message UID {
+    string value = 1;
+}
+
+message Identifier {
+    enum Assigner {
+        NoAssigner = 0;
+        MedicalChart = 1; //obsolete
+        Scientia = 2;
+        Alcon = 4;
+        DHS = 3; //internal DHS identifier
+        SmartCataract = 9; //public DHS identifier
+        User = 5;
+        Clinic = 6; //this is meant to replace medicalchart
+        VisionPlanner = 7;
+        InfraRed = 8;
+        ORA = 11;
+        Other = 10;
+    }
+    string value = 1;
+    Assigner assigner = 2;
+    string otherAssigner = 3;       //relevant only when assigner = Other
+}
+
+message NoteFlag{
+    string id = 1;
+    string label = 2;
+    string color = 3;
+}
+
+message Note {
+    Identifier id = 1;
+    string author = 2;
+    google.protobuf.Timestamp timestamp = 3;
+    string body = 4;
+    NoteFlag flag = 5;
+}
+
+enum Axis {
+	NoAxis = 0;
+	Zero = 1;
+	One = 2;
+	Two = 3;
+};
+
+message MHI_Sample {
+	Period timespan = 1;
+	Real mean = 3;
+	Real stddev = 5;
+	Real maxdev = 7;		
+	Real nominalMean = 10;
+	Real nominalStddev = 12;
+	Unit unit = 20;	
+}
+
+message FileResource {
+    string fileName = 1;
+    oneof _datachoice {
+        bytes data = 2;
+        Types.Identifier dataId = 3;
+    }    
+}
+
+enum ConnectingState
+{
+    None = 0;
+    Connecting = 1;
+    Failed = 2;
+    Connected = 3;
+}
+
+enum SyncState
+{
+    NoSyncState = 0;
+    Syncing = 1;
+    SyncFailed = 2;
+    SyncSucceeded = 3;
+}
+
+message Snapshot {
+    bytes data = 1;
+}
+
+message BlackBoardServer {
+	string certificate = 1;
+	string ip = 2;
+	double port = 3;
+}

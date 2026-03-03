@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+import "Demographics.proto";
+
+message Organization {
+
+    message SurgeryCenter {
+        repeated Identifier identifiers = 1;
+        string name = 2;
+    }
+
+    enum Type {
+        NoType = 0;
+        Facility = 1;
+        Practice = 2;
+    }
+
+    repeated Identifier identifiers = 1;
+    Type type = 2;
+    string name = 3;
+    bool active = 4;
+    oneof _parentOrganizationChoice {
+        Organization parentOrganization = 5;
+        Identifier parentOrganizationId = 6;
+    }
+
+    repeated Telecom telecoms = 7;
+    repeated Address addresses = 8;
+    repeated SurgeryCenter surgeryCenters = 9;
+}

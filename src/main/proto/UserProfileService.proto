@@ -1,0 +1,141 @@
+syntax = "proto3";
+
+package com.protobufFactory.UserProfileService;
+
+import "CoreTypes.proto";
+import "Demographics.proto";
+import "User.proto";
+import "UserProfile.proto";
+import "Settings.proto";
+import "google/protobuf/timestamp.proto";
+
+enum ErrorCode {
+	UP_None = 0;
+	UP_Failure = 1;
+	UP_CannotAllocateMemory = 2;
+	UP_ResourceNotFound = 3;
+	UP_InvalidParameters = 6;
+	UP_CannotAccessDatabase = 7;
+	UP_ObjectAlreadyExists = 8;
+	UP_AccessDenied = 9;
+	UP_Busy = 5;
+	UP_NotStarted = 10;
+}
+
+message StartupSettings {
+	Types.MServiceSettings mservice = 1;
+
+    string name = 15;
+    string description = 16;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetUserProfileReq {
+	bytes token = 1;
+	Types.Identifier userId = 2;
+}
+
+message GetUserProfileRes {
+	ErrorCode error = 40;
+	google.protobuf.Timestamp lastModified = 20;
+
+	Types.User user = 1; //! to remove?
+	Types.Person demographic = 10;
+	Types.TechnicianProfile technician = 2;
+	Types.OptometristProfile optometrist = 3;
+	Types.SurgeonProfile surgeon = 4;
+	Types.ClinicAdminProfile clinicAdmin = 5;	
+	Types.AlconClinicalProfile alconClinical = 12;
+	Types.ItAdminProfile itAdmin = 6;
+	Types.ServiceProfile service = 7;
+	Types.RnDProfile rnd = 8;
+}
+
+//-----------------------------------------------------------------------------
+
+message UpdateUserProfileReq {
+	bytes token = 1;
+
+	Types.Identifier userId = 2;
+	Types.Person demographic = 10;
+	Types.TechnicianProfile technician = 3;
+	Types.OptometristProfile optometrist = 4;
+	Types.SurgeonProfile surgeon = 5;
+	Types.ClinicAdminProfile clinicAdmin = 6;
+	Types.AlconClinicalProfile alconClinical = 12;
+	Types.ItAdminProfile itAdmin = 7;
+	Types.ServiceProfile service = 8;
+	Types.RnDProfile rnd = 9;
+}
+
+message UpdateUserProfileRes {
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message ResetUserProfileReq {
+	bytes token = 1;
+	Types.Identifier userId = 2;
+}
+
+message ResetUserProfileRes {
+	ErrorCode error = 40;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+message GetUserProfileEventsReq {
+    bytes token = 1;
+}
+
+message GetUserProfileEventsRes {
+    message Event {
+        enum Type {
+            NoType = 0;
+            ProfileReset = 2;
+            ProfileSet = 3;
+        }
+        Types.Identifier userId = 1;    //Assigner is Scientia (internal userid)
+        Type type = 2;
+    }
+
+    string eventsSeries = 1;
+    ErrorCode error = 2;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetPersonNameReq {
+	bytes token = 1;
+	Types.Identifier userId = 2;
+}
+
+message GetPersonNameRes {
+	ErrorCode error = 40;
+	Types.PersonName personName = 1;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+message AliveReq {
+	bytes token = 1;
+}
+
+message AliveRes {
+	string version = 1;
+	ErrorCode error = 3;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+message StopReq {
+	bytes token = 1;
+}
+
+message StopRes {
+	ErrorCode error = 3;
+}
+
+//-------------------------------------------------------------------------------------------------

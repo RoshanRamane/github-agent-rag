@@ -1,0 +1,125 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+
+message Language {
+    int32 code = 1;
+    string family = 3;
+    string isoFullName = 5;
+    string isoShortName = 7;
+    string nativeFullName = 9;
+}
+
+message Country {
+    int32 code = 1;
+    string isoFullName = 3;
+    string isoShortName = 5;
+    string stateName = 7;
+}
+
+message Race {
+    int32 code = 1;
+    string fullName = 3;
+    string shortName = 5;
+    Race parent = 7;
+}
+
+message Ethnicity
+{    
+    enum EthnicityType {
+        NoEthnicityType = 0;
+        Japanese = 1;
+        Chinese = 2;
+        AfroAmerican = 3;
+        Scandinavian = 4;
+        European = 5;
+        SouthEastAsia = 6;
+        //AsianOrPacificIslander = 10;
+        //BlackOrAfricanAmerican = 11;
+        //HispanicOrLatino = 12;
+        //NativeAmericanOrAlaskanNative = 13;
+        //WhiteOrCaucasian = 14;
+        //MultiracialOrBiracial = 15;
+        //Other = 16;
+    }
+
+    EthnicityType value = 1;
+}
+
+message PersonName {
+    string full = 1;
+    string given = 2;  // first name
+    string family = 3; // family
+    string prefix = 4; // title
+    string suffix = 5;
+    string preferredName = 6;
+    //string dicomName = 7;
+    repeated Identifier otherNames = 8;
+}
+
+message Occupation {
+    string job = 1;
+    string industry = 2;
+}
+
+message Telecom {
+    enum Use {
+        NoUse = 0;
+        Home = 1; 
+        Work = 2;
+        Mobile = 3;
+    }
+    enum Type {
+        NoType = 0;
+        Phone = 1;
+        Fax = 2;
+        Email = 3; 
+        Url = 4;
+    }
+
+    Use use = 1;
+    Type type = 2;
+    string value = 3;
+    Types.Period valid = 4;
+    uint32 preferenceRank = 5; //Specify preferred order of use (1 = highest)
+}
+
+message Address {
+    enum Use {
+        NoUse = 0;
+        Home = 1; 
+        Work = 2;
+        Billing = 3;
+    }
+    enum Type {
+        NoType = 0;
+        Postal = 1;
+        Physical = 2;
+        Both = 3;
+    }
+
+    Use use = 1;
+    Type type = 2;
+    string text = 3; // Text representation of the address
+    string line = 4; // Street name, number, direction & P.O. Box etc.
+    string district = 5; // Name of city, town etc.
+    string state = 6; // Sub-unit of country (abbreviations ok)
+    string postalCode = 7; // Postal code for area
+    Country country = 8; // Country (e.g. can be ISO 3166 2 or 3 letter code)
+    Types.Period valid = 9; // Time period when address was/is in use
+}
+
+message Person {
+    PersonName name = 2;
+    Types.Gender gender = 4;
+    Types.Date birthday = 5;
+    Types.Occupation occupation = 6;
+    Types.Race race = 7;
+    Types.Country originallyFrom = 8;
+    repeated Types.Language spokenLanguages = 9;
+    repeated Telecom telecoms = 11;
+    repeated Address addresses = 12;
+    Ethnicity ethnicity = 13;
+}

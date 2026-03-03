@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package com.protobufFactory.Scientia;
+
+import "CoreTypes.proto";
+import "Ophthalmic.proto";
+import "Revision.proto";
+import "Patient.proto";
+import "Reports.proto";
+import "google/protobuf/timestamp.proto";
+
+message PatientChart {
+    message ReportBrief {
+        Types.Revision revision  = 3;
+        Types.OdOs eye = 2;
+    }
+
+    oneof _patientchoice {
+        Types.Patient patient = 1;
+        Types.Identifier patientId = 2;
+    }
+
+    google.protobuf.Timestamp lastModified = 20;
+
+    ExecutiveReport executiveReport = 30;
+
+    repeated ReportBrief questionaireReports = 10;
+    repeated ReportBrief examinationReports = 11;
+    repeated ReportBrief cataractPlanReports = 12;
+    repeated ReportBrief surgeryReports = 13;
+    repeated ReportBrief subjectiveRefractionReports = 17;
+    repeated ReportBrief ophthalmicAssesmentReport = 15;
+    repeated ReportBrief nonOphthalmicMedicalReport = 14;
+
+    repeated Types.Note notes = 25;
+}

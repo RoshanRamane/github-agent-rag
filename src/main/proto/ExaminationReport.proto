@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package com.protobufFactory.Scientia;
+
+import "CoreTypes.proto";
+import "Ophthalmic.proto";
+import "Patient.proto";
+import "Revision.proto";
+import "Planning.proto";
+import "MetiorExamination.proto";
+import "ArgosExamination.proto";
+
+message ExaminationReport {
+    Types.Revision revision = 1;
+    string description = 9;
+    repeated Types.Note notes = 10;
+
+    oneof _patientoneof {
+        Types.Patient patient = 2;
+        Types.Identifier patientId = 3;
+    }
+    
+    Types.Identifier pairedExaminationId = 18;
+
+    EyeContext eyeContext = 5;
+
+    Types.Keratometry anteriorKeratometry = 20;
+    Types.Keratometry posteriorKeratometry = 22;
+    Types.Keratometry totalKeratometry = 23;
+    repeated Types.Keratometry alternativeAnteriorKeratometry = 25;     //may contain alternative estimates of keratometry for same examination, differentiated by measurement type
+    Types.AxialBiometry axialBiometry = 30;
+    Types.EnFaceBiometry enFaceBiometry = 33;
+    Types.ReferenceImage referenceImage = 40;  
+    Types.Refraction refraction = 12; //measured refraction
+
+    oneof _details {
+       Metior.MetiorExaminationDetails metior = 100;
+       ArgosExaminationDetails argos = 200;
+    }
+}

@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package com.protobufFactory.Lens;
+
+import "CoreTypes.proto";
+
+enum Material {
+    NoLensMaterial = 0;
+    Acrylic = 1;
+    HEMA = 2;
+    PMMA = 3;
+    Polyimide = 4;
+    Polypropylene = 5;
+    PVDF = 6;
+    Silicone = 7;
+    Other = 8;
+}
+
+enum Type {
+    NoType = 0;
+    Phakic = 1;
+    Pseudophakic = 2;
+}
+
+message RefractiveDesign {
+    bool Toric = 1;
+    bool Multifocal = 2;
+    bool Aspheric = 3;
+    bool Accomodating = 4;
+    bool BlueLightFiltering = 5;
+}
+
+enum AttachmentDesign {
+    NoAttachmentDesign = 0;
+    AngleSupported = 1;
+    IrisFixated = 2;
+    SulcusSupported = 3;
+    PosteriorChamber = 4;
+}
+
+enum RotationDesign {
+    NoRotationDesign = 0;
+    Bidirectional = 1;
+    Clockwise = 2;
+    CounterClockwise = 3;
+}
+
+message OpticSize {
+  double MinorDiameter = 1;
+  double MajorDiameter = 2;
+}
+
+message SeqPowerRange {
+    double min = 1;
+    double max = 2;
+    double step = 3;
+}
+
+message ToricModel {
+   repeated Types.Identifier identifiers = 13;
+   string name = 1;
+   string shortName = 2;
+   double cylPower = 3;
+   repeated SeqPowerRange seqRanges = 12;
+}
+
+message SphericModel {
+   repeated Types.Identifier identifiers = 1;
+}
+
+message Model {
+    repeated Types.Identifier identifiers = 1;
+    string name = 2;
+    string manufacturer = 3;
+    Type type = 4;
+
+    RefractiveDesign refractiveDesign = 5;
+    AttachmentDesign attachmentDesign = 6;
+    RotationDesign rotationDesign = 25;
+    Material opticMaterial = 7;
+    Material hapticMaterial = 8;
+    OpticSize OpticSize = 9;
+    double length = 10;
+    double hapticAngle = 11;
+  
+    repeated SeqPowerRange seqRanges = 12;
+    repeated ToricModel toricModels = 13;
+    SphericModel sphericModel = 23;
+
+    Types.Real opticalAConst = 20;
+    Types.Real ultrasoundAConst = 21;
+
+    Types.Period valid = 14;
+    bool isUserDefined = 15;
+    bool isReserved = 16;
+    string Comment = 17;
+}
+
+message ModelRef {
+    oneof _lens {
+        Lens.Model value = 1;
+        Types.Identifier id = 2;
+    }
+}
+
+message IolSpec {
+    ModelRef lensModelRef = 1;
+    Types.Real seqPower = 2;
+    Types.Real cylPower = 3;
+}
+
+message Lenses {
+    repeated Model lenses = 1;
+}

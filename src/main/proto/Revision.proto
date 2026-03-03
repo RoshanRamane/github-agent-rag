@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+import "Device.proto";
+import "UserProfile.proto";
+import "Demographics.proto";
+import "Organization.proto";
+
+import "google/protobuf/timestamp.proto";
+
+//! Describes revision data associated with a document (report)
+//! All id's below are Scientia issued identifiers
+message Revision {
+    enum Status {
+        NoStatus = 0;
+        Draft = 1; 
+        Active = 2;
+        OnHold = 3;
+        Revoked  = 4;
+        Completed = 5;
+    };
+
+    Identifier id = 1;
+    google.protobuf.Timestamp timestamp = 2;
+    Status status = 16;
+
+    oneof _sourceoneof {
+        Device source = 3;
+        Identifier sourceId = 4;
+    }   
+    oneof _authoroneof {
+        UserProfile author = 5;
+        Identifier authorId = 6;
+        PersonName authorName = 66;
+    } 
+    oneof _contributorondof {
+        UserProfile contributor = 7;
+        Identifier contributorId = 8;
+    } 
+    oneof _organizationoneof {
+        Organization organization = 9;
+        Identifier organizationId = 10;
+    }
+
+    Identifier taskId = 15;
+}

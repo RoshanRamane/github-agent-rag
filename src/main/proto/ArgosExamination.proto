@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package com.protobufFactory.Scientia;
+
+import "CoreTypes.proto";
+import "Image.proto";
+
+message OctAScan {
+    enum Type {
+        NoType = 0;
+        Uniform = 1; 
+        Nonuniform = 2;
+    };
+
+    int32 numberOfSamples = 1;
+    Types.Real step = 2;
+    Type type = 3;
+
+    repeated Types.Point2D samples = 4;
+    string samplesBlob = 5;
+    
+}
+
+message OctMarkers {
+    Types.Real acs = 1;
+    Types.Real pcs = 2;
+    Types.Real als = 3;
+    Types.Real pls = 4;
+    Types.Real rpe = 5;
+    Types.Real phd = 6;
+    Types.Real lhd = 7;
+}
+
+message ArgosExaminationDetails {
+    Types.ImageResource keratometryImage = 25;
+    Types.ImageResource octImage = 35;
+    OctMarkers octMarkers = 36;
+    OctAScan octAScan = 37;
+    Types.FileResource pdfDocument = 39;
+}

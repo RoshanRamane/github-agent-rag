@@ -1,0 +1,212 @@
+syntax = "proto3";
+
+package com.protobufFactory.Scientia;
+
+import "CoreTypes.proto";
+import "NonOphthalmicMedical.proto";
+import "Ophthalmic.proto";
+import "Patient.proto";
+import "Planning.proto";
+import "Revision.proto";
+
+import "google/protobuf/timestamp.proto";
+
+
+message SubjectiveExaminationReport {
+    Types.Revision revision = 1;
+    Types.Identifier replacesSurgeryId = 25;
+	Types.OdOs eye = 2;
+
+    string description = 9;
+
+    repeated Types.Note notes = 10;
+
+    oneof _patientchoice {
+        Types.Patient patient = 3;
+        Types.Identifier patientId = 4;
+    }	
+
+    repeated Types.Refraction refractions = 20;
+    repeated Types.VisualAcuity BCVA = 21;
+    repeated Types.VisualAcuity UCVA = 22;
+
+    repeated Types.VisualAcuityAdditionalAssessment visualAcuityAdditionalAssessment = 23;
+}
+
+message SurgeryReport {   
+    Types.Revision revision = 1;
+    Types.OdOs eye = 2;
+
+    string description = 12;
+    repeated Types.Note notes = 13;
+       
+    google.protobuf.Timestamp treatmentDate = 14;
+    string surgeryCenter = 15;
+    Types.Identifier surgeonId = 25;
+
+    Types.Identifier replacesSurgeryId = 18;
+    Types.Identifier basedOnPlanId = 16;
+
+    oneof _patientoneof {
+        Types.Patient patient = 20;
+        Types.Identifier patientId = 21;
+    }
+
+    oneof _surgery {
+        Types.RefractiveTreatment refractive = 30;
+        Types.CataractTreatment cataract = 31;
+        Types.OtherTreatment other = 32;
+    }
+}
+
+message OphthalmicAssesmentReport {
+    Types.Revision revision = 1;
+    Types.OdOs eye = 2;
+
+    string description = 9;
+
+    repeated Types.Note notes = 10;	
+
+    oneof _patientselection {
+        Types.Patient patient = 3;
+        Types.Identifier patientId = 4;
+    }
+
+    Types.CataractType cataractType = 30;
+    Types.CataractGrade cataractGrade = 31;
+    Types.OdOs dominantEye = 35;
+    Types.EyeState eyeState = 37;
+    repeated Types.OphthalmicCondition ophthalmicConditions = 39;
+    Types.ContactLens contactLens = 40;
+}
+
+message NonOphthalmicMedicalReport {
+    Types.Revision revision = 1;
+
+    string description = 30;
+
+    repeated Types.Note notes = 40;
+
+    oneof _patientoneof1 {
+        Types.Patient patient = 2;
+        Types.Identifier patientId = 3;
+    }
+
+    repeated Types.Allergy allergies = 5;
+    repeated Types.NonOphthalmicMedicalCondition medicalConditions = 6;
+    repeated Types.DrugPrescription drugPrescriptions = 8;
+    repeated Types.SupplementPrescription supplementPrescriptions = 9;
+    repeated Types.NonOphthalmicSurgery priorSurgeries = 10;
+}
+
+message QuestionaireReport {
+
+    message Question
+    {
+        message Answer
+        {
+            string answerText = 1;
+            string answerValue = 2;
+        }
+
+        uint32 order = 1;
+        string questionText = 2;
+        repeated Answer possibleAnswers = 3;
+        string selectedAnswerValue = 4;
+        repeated Question subQuestions = 5;
+    }
+
+    Types.Revision revision = 1;
+
+    string description = 9;
+
+    repeated Types.Note notes = 10;
+
+    oneof _patientoneof2 {
+        Types.Patient patient = 2;
+        Types.Identifier patientId = 3;
+    }
+
+    repeated Question questions = 4;
+}
+
+message CataractPlanReport {
+    Types.Revision revision = 1;
+
+    string description = 9;
+
+    repeated Types.Note notes = 10;
+
+    Types.Identifier basedOnPlanId = 11;
+
+    Types.Identifier replacesPlanId = 12;
+
+    Types.Identifier pairedPlanId = 18;
+
+    oneof _patientoneof3 {
+        Types.Patient patient = 2;
+        Types.Identifier patientId = 3;
+    }
+
+    oneof _preopchoice {
+        PreOperativePlanningData preop = 4;
+        Types.Identifier preopId = 5;
+    }
+
+    oneof _planoneof {
+        CataractPlan plan = 6;
+        Types.Identifier planId = 7;
+    }
+
+    oneof _profileoneof {
+        PlanningProfile profile = 15;
+        Types.Identifier profileId = 16;
+    }
+}
+
+message ExecutiveReport {
+    Types.Revision revision = 1;
+
+    enum Status {
+        NoStatus = 0;
+        PendingPatientDataEntry = 1;
+        PendingPreOpExamination = 2;
+        PendingPreOpExaminationReview = 3;
+        PendingPlan = 4;
+        PendingPlanApproval = 5;
+        PendingSurgery = 6;
+        PendingPostOpExamination = 7;
+        Complete = 8;
+    }
+    enum Action {
+        NoAction = 0;
+        EnterPatientData = 1;
+        OrderPreOpExamination = 9;
+        ReviewOrders = 12;
+        ReviewPreOpExamination = 2;
+        CreatePlan = 4;
+        ApprovePlan = 5;
+        EnterSurgeryData = 6;
+        ReviewSurgeryData = 14;
+        EnterPostOpExamination = 7;
+        OrderPostOpExamination = 8;
+        ReviewApprovedPlan = 11;
+       
+    }
+    message Surgery {
+        Types.Revision report = 1;
+        google.protobuf.Timestamp date = 2; 
+    }
+    message EyeSummary {
+        oneof _surgery {
+            Surgery surgeryCompleted = 1;
+            Surgery surgeryPlanned = 2;
+        }
+        Status status = 10;
+        repeated Action action = 15;
+    }
+
+    EyeSummary od = 3;
+    EyeSummary os = 5;
+}
+

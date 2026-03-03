@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package com.protobufFactory.Formulas;
+
+import "CoreTypes.proto";
+
+message Nomogram {
+    enum NomogramConditionType {
+       NoNomogramCondition = 0;
+       ArcIncDepth = 1;
+       ArcIncDiameter = 2;
+       AstigmatismAxis = 3;
+       Age = 4;
+       PreOpCylPower = 5;
+    }
+
+    message NomogramCondition {
+       NomogramConditionType conditionType = 1;
+       Types.Unit unit = 2;
+       double minValue = 3;
+       double maxValue = 4;
+    }
+
+    message NomogramRule {
+       repeated NomogramCondition conditionList = 1; //probably age & cyl
+       Types.Real arc1Angle = 2;
+       Types.Real arc2Angle = 3;
+    }
+
+    message NomogramRuleGroup {
+       repeated NomogramCondition conditionList = 1; //probably astigmatism axis
+       repeated NomogramRule ruleList = 2;
+       int32 rowElemCount = 3;
+       NomogramConditionType headerConditionType = 4;
+    }
+
+    message NomogramRuleGroupClass {
+       repeated NomogramCondition conditionList = 1; //probably arcIncision & arcDepth
+       repeated NomogramRuleGroup groupList = 2;
+    }
+
+    Types.Identifier id = 5;
+
+    string name = 1;
+    string notes = 2;
+    repeated NomogramRuleGroupClass classList = 3;
+    bool isReserved = 4;
+}
+
+
+
+
+

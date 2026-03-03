@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+import "User.proto";
+
+enum AccessType {
+	NoAccess = 0;
+	Read = 1;
+	Write = 2;
+	ReadWrite = 3;
+	Admin = 4;
+	All = 5;
+}
+
+message AccessGrant {
+	oneof _accessor {
+		Types.Identifier user = 1;
+		Types.User.Role role = 2;
+	}
+	AccessType type = 3;
+}
+
+message AccessGrants {
+	repeated AccessGrant item = 1;
+}

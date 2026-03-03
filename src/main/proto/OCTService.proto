@@ -1,0 +1,338 @@
+syntax = "proto3";
+
+package com.protobufFactory.Scientia.OCTService;
+
+import "CoreTypes.proto";
+import "Image.proto";
+import "Settings.proto";
+
+
+enum ErrorCode {
+	OCT_None = 0;
+    OCT_Argument = 1;
+    OCT_Signature = 2;
+    OCT_Create = 3;
+    OCT_Open = 4;
+    OCT_Read = 5;
+    OCT_Write = 6;
+    OCT_Rename = 7;
+    OCT_NotFound = 8;
+    OCT_Checksum = 9;
+    OCT_Exists = 10;
+    OCT_Serialize = 11;
+    OCT_Deserialize = 12;
+    OCT_Compress = 13;
+    OCT_Decompress = 14;
+    OCT_NotImplemented = 15;
+    OCT_Memory = 16;
+    OCT_NrrdLoad = 17;
+    OCT_NotStarted = 19;
+    OCT_NotReady = 22;
+    OCT_IRComm = 30;
+    OCT_RemoteComm = 32;
+    OCT_AccessDenied = 33;
+};
+
+message StartupSettings {
+    Types.MServiceSettings mservice = 1;
+    Types.Setting remoteIP = 10;
+    Types.Setting remotePort = 11;
+    Types.Setting cacheSize = 12;
+    Types.Setting remoteUsername = 13;
+    Types.Setting remotePassword = 14;
+    Types.Setting remoteCertificatePath = 17;
+    Types.Setting clientCertificatePath = 18;
+    Types.Setting clientKeyPath = 19;
+
+    string name = 15;
+    string description = 16;
+}
+
+
+enum Space {
+    NoSpace = 0;
+    LPS = 2;
+}
+
+enum Encoding {
+    NoEncoding = 0;
+    Sliced0 = 1;
+    Sliced1 = 2;
+    Sliced2 = 3;
+    Bricked = 4;
+};
+
+message VolumeFileMeta {
+    message Compression {
+        enum Schema {
+            NoSchema = 0;
+            Raw = 1;
+            ZFP = 2;
+        }
+        message ZfpParameters {        
+            Types.Real accuracy = 1;
+            Types.Integer precision = 2;
+        }
+
+        Schema schema = 1;
+        ZfpParameters zfp = 5;
+    }
+    message Slab {
+        uint32 height = 1;
+        uint32 byteSize = 2;
+    }
+    enum ContentType {
+        NoContent = 0;
+        Anterior = 1;
+        Retina = 2;
+    }
+
+    VolumeInfo volumeInfo = 1;
+
+    ContentType contentType = 2;
+
+    uint32 vvsByteOffset = 5;
+    uint32 vvsByteSize = 6;
+
+    uint32 svsByteOffset = 9;
+    uint32 svsByteSize = 10;
+    Compression svsCompression = 11;
+    repeated Slab svsSlabs = 13; 
+}
+
+message VolumeInfo {
+    message AxisInfo {
+        uint32 size = 1;
+        Types.Point3D spaceDirection = 2;
+        Types.Unit unit = 3;
+    };
+
+    // the grid data is relative to some surrounding "space"
+    Space spaceId = 1;
+
+    // the coordinate of the first data
+    // sample in the surrounding "space"
+    Types.Point3D spaceOrigin = 3;
+
+    repeated AxisInfo axesInfo = 5;
+
+    // the order of data samples
+    // e.g. for (0)L(1)P(2)S with slices parallel to the plane LP the raster order is 0, 1, 2.
+    //      for (0)L(1)P(2)S with slices parallel to the plane PS the raster order is 1, 2, 0.
+    //      for (0)L(1)P(2)S with slices parallel to the plane LS the raster order is 0, 2, 1.
+    repeated Types.Axis rasterOrder = 7;
+};
+
+message OrthoSlice {
+    Types.ImageMeta description = 1;
+    bytes data = 7;
+};
+
+message ObliqueSlice {
+    Types.ImageMeta description = 1;
+    bytes data = 7;
+    repeated Types.Point3D volumePolygon = 10;
+    repeated Types.Point3D slicePlanePolygon = 12;
+    repeated Types.Point2D slicePolygon = 14;
+};
+
+message RayCastView {
+    Types.ImageMeta description = 1;
+    bytes data = 7;
+};
+
+message RayCastOpacity {
+    Types.ImageMeta description = 1;
+    bytes data = 7;
+};
+
+message RayCastDepth {
+    Types.ImageMeta description = 1;
+    repeated float data = 7 [packed=true];
+};
+
+message Volume {
+    message SlicedData {
+        repeated bytes slices = 1;
+    }
+    message BrickedData {
+        repeated uint32 nBricks = 1;        // number of bricks per axis
+        repeated uint32 brickSizes = 3;     // dimensions of the bricks per axis
+        bytes jpegTables = 10;              // tables used for brick compression
+        repeated uint32 offsets = 11;       // number of bricks + 1 to obtain the brick size by subtracting consecutive offsets
+        bytes data = 20;
+    };
+    message RawData {
+        bytes voxels = 1;
+    }
+
+    VolumeInfo info = 1;
+
+    oneof _data {
+        SlicedData slices = 11;
+        BrickedData bricks = 12;
+        RawData voxels = 13;
+    };
+}
+
+message DisplayEnhancementSpecs {
+    enum AutoMode {
+        NoAutoMode = 0;
+        VolumeOptimized = 1;
+        ViewOptimized = 2;
+    }
+    Types.Real brightness = 1;
+    Types.Real contrast = 2;
+    AutoMode autoMode = 5;
+}
+
+//-----------------------------------------------------------------------------
+//! Processes a volume (from various sources) into server optimized 
+//! encoded format, and places the encoded volume  in the persistent fast cache db 
+//! as well as in the infrared.
+//! Upon success,  Slices/Views can be requested using the volumeId as reference
+//! The (infrared) access to the encoded resource is via GetVolumeReq
+
+message PutVolumeReq {
+    bytes token = 1;
+
+    string volumeId = 2;
+    oneof _volume {
+        Types.Identifier encodedVolumeId = 3;
+        Types.Identifier nrrdVolumeId = 5;
+        string nrrdFile = 7;
+    }
+}
+
+message PutVolumeRes {
+    ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+//! Hint to warm up the server side caches in order to speed up subsequent access
+//! to given volume. The lead time should be in the order of seconds
+message PrefetchVolumeReq {
+    bytes token = 1;
+
+    string volumeId = 2;
+}
+
+message PrefetchVolumeRes {
+    ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetOrthoSliceReq {
+    bytes token = 1;
+
+    string volumeId = 3;
+    Types.Axis slicePlaneNormal = 5;
+    uint32 sliceIndex = 7;
+
+    DisplayEnhancementSpecs display = 20;
+}
+
+message GetOrthoSliceRes {
+    VolumeInfo volumeInfo = 1;
+    OrthoSlice slice = 3;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetObliqueSliceReq {
+    bytes token = 1;
+
+    string volumeId = 3;
+    Types.Axis slicePlaneNormal = 5;
+    Types.Point3D rotation = 7;
+    Types.Point3D translation = 9;
+
+    DisplayEnhancementSpecs display = 20;
+}
+
+message GetObliqueSliceRes {
+    VolumeInfo volumeInfo = 1;
+    ObliqueSlice slice = 3;
+    ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetVolumeInfoReq {
+    bytes token = 1;
+
+    string volumeId = 3;
+    Encoding encoding = 5;
+}
+
+message GetVolumeInfoRes {
+    VolumeInfo volumeInfo = 1;
+    ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+//! Retrieves an InfraRed resource id that contains the encoded volume data
+//! correspoding to the provided volumeId
+//! Can subsequently use PutVolumeReq to place the volumeId on the OCTService
+message GetVolumeReq {
+    bytes token = 1;
+
+    string volumeId = 3;
+    Encoding encoding = 5;
+}
+
+message GetVolumeRes {
+    Types.Identifier encodedVolumeId = 1;
+	ErrorCode error = 40;
+}
+
+//-----------------------------------------------------------------------------
+
+message GetRayCastReq {
+    bytes token = 1;
+
+    string volumeId = 3;
+    uint32 viewportW = 10;
+    uint32 viewportH = 12;
+    Types.Real fovY = 13;
+    Types.Point3D eye = 15;
+    Types.Point3D target = 17;
+    Types.Point3D up = 19;
+    bool halfSize = 30;
+    bool ozBuffer = 35;
+
+    DisplayEnhancementSpecs display = 20;
+}
+
+message GetRayCastRes {
+    RayCastView view = 1;
+    RayCastOpacity opacity = 3;
+    RayCastDepth depth = 5;
+    ErrorCode error = 40;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+message AliveReq {
+    bytes token = 1;
+}
+
+message AliveRes {
+    string version = 1;
+    ErrorCode error = 3;
+}
+
+//-------------------------------------------------------------------------------------------------
+
+message StopReq {
+    bytes token = 1;
+}
+
+message StopRes {
+    ErrorCode error = 3;
+}
+
+//-----------------------------------------------------------------------------
+

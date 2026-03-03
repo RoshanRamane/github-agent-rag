@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package com.protobufFactory.Types;
+
+import "CoreTypes.proto";
+import "Demographics.proto";
+import "Settings.proto";
+import "google/protobuf/any.proto";
+
+message DelegatesSettings {
+
+    SettingInfo info = 20;
+}
+
+message ApplicationSettings {
+	Types.DisplayConventions displayConventions = 1;
+	Types.MyUserManagement myUserManagement = 2;
+
+    SettingInfo info = 20;
+}
+
+message TechnicianProfile {
+	//NGSS common settings
+	Types.ApplicationSettings applicationSettings = 1;
+	Types.DelegatesSettings delegatesSettings = 2;
+
+	//product specific settings
+	google.protobuf.Any scientia = 10;
+	google.protobuf.Any metior = 13;
+	google.protobuf.Any compass = 15;
+};
+
+message OptometristProfile {
+	//NGSS common settings
+	Types.ApplicationSettings applicationSettings = 1;
+	Types.DelegatesSettings delegatesSettings = 2;
+
+	//product specific settings
+	google.protobuf.Any scientia = 10;
+	google.protobuf.Any metior = 13;
+	google.protobuf.Any compass = 15;
+};
+
+message SurgeonProfile {
+	//NGSS common settings
+	Types.ApplicationSettings applicationSettings = 1;
+	Types.DelegatesSettings delegatesSettings = 2;
+
+	//product specific settings
+	google.protobuf.Any scientia = 10;
+	google.protobuf.Any metior = 13;
+	google.protobuf.Any compass = 15;
+	google.protobuf.Any verion = 17;
+};
+
+message ClinicAdminProfile {
+	Types.ApplicationSettings applicationSettings = 1;
+	Types.DelegatesSettings delegatesSettings = 2;
+	google.protobuf.Any scientia = 10;
+};
+
+message AlconClinicalProfile {	
+	//NGSS common settings	
+	Types.ApplicationSettings applicationSettings = 1;
+	Types.DelegatesSettings delegatesSettings = 2;
+
+	//product specific settings
+	google.protobuf.Any scientia = 10;
+	google.protobuf.Any metior = 13;
+	google.protobuf.Any compass = 15;
+};
+
+message ItAdminProfile {
+	//NGSS common settings	
+	PasswordCriteriaSettings passwordsSettings = 1;
+	Types.DelegatesSettings delegatesSettings = 2;
+	Types.ApplicationSettings applicationSettings = 3;
+
+	//product specific settings
+	google.protobuf.Any scientia = 10;
+	google.protobuf.Any metior = 13;
+	google.protobuf.Any compass = 15;
+};
+
+message ServiceProfile {
+	//NGSS common settings	
+	Types.ApplicationSettings applicationSettings = 1;
+
+	//product specific settings
+	google.protobuf.Any scientia = 10;
+};
+
+message RnDProfile {
+	//NGSS common settings	
+	Types.ApplicationSettings applicationSettings = 1;
+
+	//product specific settings
+	google.protobuf.Any scientia = 10;
+	google.protobuf.Any metior = 13;
+	google.protobuf.Any compass = 15;
+
+};
+
+message UserProfile {
+	Types.Identifier userId = 2;
+	Types.Person demographic = 10;
+	Types.TechnicianProfile technician = 3;
+	Types.OptometristProfile optometrist = 4;
+	Types.SurgeonProfile surgeon = 5;
+	Types.ClinicAdminProfile clinicAdmin = 6;
+	Types.AlconClinicalProfile alconClinical = 12;
+	Types.ItAdminProfile itAdmin = 7;
+	Types.ServiceProfile service = 8;
+	Types.RnDProfile rnd = 9;
+};

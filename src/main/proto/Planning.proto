@@ -1,0 +1,433 @@
+syntax = "proto3";
+
+package com.protobufFactory.Scientia;
+
+import "CoreTypes.proto";
+import "Revision.proto";
+import "Ophthalmic.proto";
+import "IncFormulas.proto";
+import "IolFormulas.proto";
+import "ArcFormulas.proto";
+import "SiaFormulas.proto";
+import "Policies.proto";
+import "Settings.proto";
+import "Lens.proto";
+import "Organization.proto";
+
+import "google/protobuf/timestamp.proto";
+
+
+message Source {
+    bool manualEdit = 1;
+    oneof _document {
+        Types.Revision documentRevision = 2;
+        Types.Identifier documentRevisionId = 3;
+    }
+}
+
+message EyeContext
+{
+    Types.OdOs eye = 1;
+    Types.EyeState eyeState = 2;
+    repeated Types.OphthalmicCondition preExistingConditions = 3;
+    Types.RefractiveTreatment preExistingRefractiveTreatment = 4;
+    Types.CataractTreatment preExistingCataractTreatment = 5;
+}
+
+message PreOperativePlanningData {
+    Types.Identifier id = 1;
+    Types.Identifier basedOnMeasurementId = 19;
+    Types.OdOs eye = 2;
+    Types.EyeState eyeState = 3;
+    repeated Types.OphthalmicCondition preExistingConditions = 4;
+    Types.RefractiveTreatment preExistingRefractiveTreatment = 5;
+    Types.CataractTreatment preExistingCataractTreatment = 6;
+    Types.Keratometry anteriorKeratometry = 7;
+    Types.Keratometry posteriorKeratometry = 8;
+    Types.AxialBiometry biometry = 9;
+    Types.Parameter whiteToWhite = 10;
+    Types.ReferenceImage referenceImage = 20;
+    Types.Refraction refraction = 14;
+    repeated Types.VisualAcuity BCVA = 40;
+    repeated Types.VisualAcuity UCVA = 41;
+
+    Types.Parameter patientAge = 25;
+    Types.EnFaceBiometry enFaceBiometry = 27;
+
+    Source anteriorKeratometrySource = 30;
+    Source posteriorKeratometrySource = 31;
+    Source biometrySource = 33;
+    Source referenceImageSource = 34;
+    Source anteriorKeratometryAxisSource = 35;
+
+    Types.Real vertex = 50;
+}
+
+
+message IolPlan {
+    double seqPower = 1;
+    double cylPower = 2;
+    double orientationAxis = 3;
+    Types.Refraction predictedResidualRefraction = 4;
+}
+
+message IolCalculation {
+    oneof _lensModelchoice {
+        Lens.Model lensModel = 3;
+        Types.Identifier lensModelId = 4;
+    }
+
+    string name = 1;        //might be lens procedure here
+
+    Formulas.IolFormula seqFormula = 11;
+    Formulas.IolFormulaParameters seqFormulaParams = 12;
+    Formulas.IolFormula cylFormula = 13;
+    Formulas.IolFormulaParameters cylFormulaParams = 14;
+    bool toricTrendCorrection = 25;
+
+    Types.Refraction aphakicRefraction = 15;
+
+    IolPlan idealEmmetropia = 5;          
+    IolPlan idealTargetRefraction = 6;
+    IolPlan modelRecommended = 7;
+    IolPlan modelSelected = 8;
+    repeated IolPlan modelSeqOptions = 9;
+    repeated IolPlan modelCylOptions = 10;
+    map<int32, double> iolAxisOptions = 23;
+    bool isManualMode = 17; // deprecated; used for compatibility with Argos manual mode
+}
+
+message ArcuatesCalculation {
+    Formulas.ArcFormula formula = 1;
+    Formulas.ArcFormulaParameters formulaParams = 2;
+
+    repeated Types.ArcIncision arcIncisions = 5;
+    Types.Refraction predictedRefractionCorrection = 6;
+    Types.Refraction predictedResidualRefraction = 7;
+    Types.Keratometry predictedKeratometry = 8;
+}
+
+message IncisionsCalculation {
+    Formulas.SiaFormula siaFormula = 1;
+    Formulas.SiaFormulaParameters siaFormulaParams = 2;
+    Formulas.IncFormula incisionFormula = 3;
+    Formulas.IncFormulaParameters incisionFormulaParams = 4;
+
+    Types.PhacoIncision primaryIncision = 5;
+    repeated Types.PhacoIncision secondaryIncisions = 6;
+    Types.Refraction predictedRefractionCorrection = 7;
+    Types.Refraction predictedResidualRefraction = 8;
+    Types.Keratometry predictedKeratometry = 9;
+}
+
+message CataractPlan {
+    Types.Identifier id = 1;
+    Types.SurgeryType surgeryType = 2;
+    Types.LensPlacement lensPlacement = 3;
+    google.protobuf.Timestamp scheduledSurgeryTime = 4;
+    Types.Organization.SurgeryCenter scheduledSurgeryCenter = 16;
+    Types.OdOs eye = 10;
+
+    IncisionsCalculation incisionCalculation = 5;
+    ArcuatesCalculation arcCalculation = 6;
+    repeated IolCalculation iolCalculations = 7;
+    Types.CapsuleIncision rhexisIncision = 8;
+
+    Types.Refraction targetRefraction = 9;
+
+    Source planSource = 11;
+}
+
+
+message IncisionSpecs {
+    double width = 1;
+}
+
+message LensProcedure {
+    Types.Identifier lensId = 1;
+
+    Formulas.BarrettParameters barrett = 10;
+    Formulas.HaigisParameters haigis = 11;
+    Formulas.Holladay1Parameters holladay1 = 12;
+    Formulas.Holladay2Parameters holladay2 = 13;
+    Formulas.HolladayRParameters holladayR = 14;
+    Formulas.SRKTParameters srkt = 15;
+    Formulas.HofferQParameters hofferQ = 16;
+}
+
+message PlanningProfileSettings {
+    Formulas.LmsPolicy lensModelSelector = 1;
+    Formulas.LmsPolicy lensModelSelectorDefault = 801;
+    Types.SettingInfo lensModelSelectorInfo = 901;
+    Formulas.LmsPolicyParameters lensModelSelectorParams = 2;
+
+    Formulas.LpsPolicy lensPlacementSelector = 5;
+    Formulas.LpsPolicy lensPlacementSelectorDefault = 805;
+    Types.SettingInfo lensPlacementSelectorInfo = 905;
+    Formulas.LpsPolicyParameters lensPlacementSelectorParams = 6;
+
+    Formulas.StsPolicy surgTypeSelector = 9;
+    Formulas.StsPolicy surgTypeSelectorDefault = 809;
+    Types.SettingInfo surgTypeSelectorInfo = 909;
+    Formulas.StsPolicyParameters surgTypeSelectorParams = 10;
+
+    Formulas.TrsPolicy targetRefSelector = 13;
+    Formulas.TrsPolicy targetRefSelectorDefault = 813;
+    Types.SettingInfo targetRefSelectorInfo = 913;
+    Formulas.TrsPolicyParameters  targetRefSelectorParams = 14;
+
+    Formulas.SfsPolicy seqFormulaSelector = 17;
+    Formulas.SfsPolicy seqFormulaSelectorDefault = 817;
+    Types.SettingInfo seqFormulaSelectorInfo = 917;
+    Formulas.SfsPolicyParameters seqFormulaSelectorParams = 18;
+
+    Formulas.CfsPolicy cylFormulaSelector = 21;
+    Formulas.CfsPolicy cylFormulaSelectorDefault = 821;
+    Types.SettingInfo cylFormulaSelectorInfo = 921;
+    Formulas.CfsPolicyParameters cylFormulaSelectorParams = 22;
+
+    Formulas.AfsPolicy arcFormulaSelector = 25;
+    Formulas.AfsPolicy arcFormulaSelectorDefault = 825;
+    Types.SettingInfo arcFormulaSelectorInfo = 925;
+    Formulas.AfsPolicyParameters arcFormulaSelectorParams = 26;
+
+    Formulas.SpsPolicy seqPowerSelector = 29;
+    Formulas.SpsPolicy seqPowerSelectorDefault = 829;
+    Types.SettingInfo seqPowerSelectorInfo = 929;
+    Formulas.SpsPolicyParameters seqPowerSelectorParams = 30;
+
+    Formulas.CpsPolicy cylPowerSelector = 33;   
+    Formulas.CpsPolicy cylPowerSelectorDefault = 833;
+    Types.SettingInfo cylPowerSelectorInfo = 933;
+    Formulas.CpsPolicyParameters cylPowerSelectorParams = 34;   
+
+    Formulas.ApsPolicy arcPowerSelector = 37;
+    Formulas.ApsPolicy arcPowerSelectorDefault = 837;
+    Types.SettingInfo arcPowerSelectorInfo = 937;
+    Formulas.ApsPolicyParameters arcPowerSelectorParams = 38;
+
+    Formulas.IfsPolicy incFormulaSelector = 41;
+    Formulas.IfsPolicy incFormulaSelectorDefault = 841;
+    Types.SettingInfo incFormulaSelectorInfo = 941;
+    Formulas.IfsPolicyParameters incFormulaSelectorParams = 42;
+
+    Formulas.XfsPolicy siaFormulaSelector = 45;
+    Formulas.XfsPolicy siaFormulaSelectorDefault = 845;
+    Types.SettingInfo siaFormulaSelectorInfo = 945;
+    Formulas.XfsPolicyParameters siaFormulaSelectorParams = 46;
+
+    Formulas.RmsPolicy rhexisModelSelector = 48;
+    Formulas.RmsPolicy rhexisModelSelectorDefault = 848;
+    Types.SettingInfo rhexisModelSelectorInfo = 948;
+    Formulas.RmsPolicyParameters rhexisModelSelectorParams = 49;
+
+    repeated LensProcedure lenses = 100; 
+    
+    repeated Formulas.IncFormulaParameters incFormulaParameters = 120;
+    Formulas.IncConstraints incConstraints = 130;
+    repeated Types.PhacoIncision secondaryIncisonsOd = 140;
+    repeated Types.PhacoIncision secondaryIncisonsOs = 145;
+
+    repeated Formulas.SiaFormulaParameters siaFormulaParameters = 160;
+
+    Types.Setting toricTrendCorrection = 28;
+
+    Types.Setting residualCylinderWarnLevel = 200;
+    Types.Setting residualCylinderTouchupLevel = 210;
+    Types.Setting residualSphereExchangeLevel = 220;
+    Types.Setting minSulcusIolHapticLength = 230;
+    
+    Types.Setting vertex = 240;
+
+    Formulas.BarrettParameters.RxMethod barrettRxMethodSelector = 260;
+    Formulas.BarrettParameters.RxMethod barrettRxMethodSelectorDefault = 261;
+    Types.SettingInfo barrettRxMethodSelectorInfo = 262;
+
+    Types.Setting isTotalK = 270;
+    Types.Setting isTrueAl = 271;
+
+    Types.SettingInfo info = 400;
+}
+
+message AlertsProfileSettings {
+    // MEMO: IF YOU ADD SOMETHING HERE ADD TO AlertsProfile ALSO
+    // Planning
+    Types.Setting residualCylinderWarnLevel = 60;
+    Types.Setting maxAnisometropiaWarnLevel  = 61;
+    
+    // Biometry
+    Types.Setting axialLengthWarnRange = 1;
+    Types.Setting anteriorChamberDepthWarnRange = 2;
+    Types.Setting lensThicknessWarnRange = 3;
+    Types.Setting whiteToWhiteWarnRange = 4;
+
+    Types.Setting axialLengthDiffWarnLevel = 41; // Hidden?!
+    Types.Setting anteriorChamberDepthDiffWarnLevel = 43; // Hidden?!
+    Types.Setting lensThicknessDiffWarnLevel = 45; // Hidden?!
+    Types.Setting whiteToWhiteDiffWarnLevel = 59; // Hidden?!
+
+    // Cornea Thickness
+    Types.Setting cctWarnLevel = 70;
+    Types.Setting ephithelialThicknessWarnLevel = 71;
+    
+    // Keratometry
+    //Types.Setting averageKmPowerWarnRange = 102;
+    Types.Setting anteriorKWarnRange = 11;
+    Types.Setting posteriorKWarnRange = 13;
+    Types.Setting anteriorCylinderWarnRange = 15;
+    Types.Setting posteriorCylinderWarnRange = 17;
+
+    Types.Setting kmPowerDiffWarnLevel = 100;
+    Types.Setting astigmatismCylWarnLevel = 101;
+    Types.Setting diffKmTkmWarnLevel = 103;
+    Types.Setting irregularAstigmatismWarnLevel = 104;
+    Types.Setting alternateKeratometryPowerDiffWarnLevel = 93;
+
+    Types.Setting anteriorKDiffWarnLevel = 51; // Hidden?!
+    Types.Setting posteriorKDiffWarnLevel = 53; // Hidden?!
+    Types.Setting anteriorCylinderDiffWarnLevel = 55; // Hidden?!
+    Types.Setting posteriorCylinderDiffWarnLevel = 57; // Hidden?!
+
+    // Wave Front
+    Types.Setting wavefrontTotalHOAWarnLevel = 31;
+    Types.Setting wavefrontCornealSphericalAbberationWarnLevel = 32;
+    Types.Setting wavefrontComaWarnLevel = 33;
+    
+    // Tear Film
+    Types.Setting firstTFBUTWarnLevel = 80;
+    Types.Setting averageTFBUTWarnLevel = 81;
+
+    // Other
+    Types.Setting angleKappaWarnLevel = 21;
+    Types.Setting angleKappaAlertLevel = 22;
+    Types.Setting angleAlphaWarnLevel = 25;
+    Types.Setting angleAlphaAlertLevel = 26;
+    Types.Setting chordMuWarnLevel = 27;
+    Types.Setting photopicPupilDiameterWarnLevel = 28;
+
+    Types.SettingInfo info = 400;
+}
+
+message PlanningProfile {
+    Formulas.LmsPolicy lensModelSelector = 1;
+    Formulas.LmsPolicyParameters lensModelSelectorParams = 2;
+
+    Formulas.LpsPolicy lensPlacementSelector = 5;
+    Formulas.LpsPolicyParameters lensPlacementSelectorParams = 6;
+
+    Formulas.StsPolicy surgTypeSelector = 9;
+    Formulas.StsPolicyParameters surgTypeSelectorParams = 10;
+
+    Formulas.TrsPolicy targetRefSelector = 13;
+    Formulas.TrsPolicyParameters  targetRefSelectorParams = 14;
+
+    Formulas.SfsPolicy seqFormulaSelector = 17;
+    Formulas.SfsPolicyParameters seqFormulaSelectorParams = 18;
+
+    Formulas.CfsPolicy cylFormulaSelector = 21;
+    Formulas.CfsPolicyParameters cylFormulaSelectorParams = 22;
+
+    Formulas.AfsPolicy arcFormulaSelector = 25;
+    Formulas.AfsPolicyParameters arcFormulaSelectorParams = 26;
+
+    Formulas.SpsPolicy seqPowerSelector = 29;
+    Formulas.SpsPolicyParameters seqPowerSelectorParams = 30;
+
+    Formulas.CpsPolicy cylPowerSelector = 33;   
+    Formulas.CpsPolicyParameters cylPowerSelectorParams = 34;   
+
+    Formulas.ApsPolicy arcPowerSelector = 37;
+    Formulas.ApsPolicyParameters arcPowerSelectorParams = 38;
+
+    Formulas.IfsPolicy incFormulaSelector = 41;
+    Formulas.IfsPolicyParameters incFormulaSelectorParams = 42;
+
+    Formulas.XfsPolicy siaFormulaSelector = 45;
+    Formulas.XfsPolicyParameters siaFormulaSelectorParams = 46;
+
+    Formulas.RmsPolicy rhexisModelSelector = 48;
+    Formulas.RmsPolicyParameters rhexisModelSelectorParams = 49;
+
+    repeated LensProcedure lenses = 100; 
+    
+    repeated Formulas.IncFormulaParameters incFormulaParameters = 120;
+    Formulas.IncConstraints incConstraints = 130;
+    repeated Types.PhacoIncision secondaryIncisonsOd = 140;
+    repeated Types.PhacoIncision secondaryIncisonsOs = 145;
+
+    repeated Formulas.SiaFormulaParameters siaFormulaParameters = 160;
+
+    Types.BooleanSetting toricTrendCorrection = 28;
+
+    Types.NumericalSetting residualCylinderWarnLevel = 200;
+    Types.NumericalSetting residualCylinderTouchupLevel = 210;
+    Types.NumericalSetting residualSphereExchangeLevel = 220;
+    Types.NumericalSetting minSulcusIolHapticLength = 230;
+
+    Types.NumericalSetting vertex = 240;
+
+    Formulas.BarrettParameters.RxMethod barrettRxMethodSelector = 260;
+
+    Types.SettingInfo info = 400;
+}
+
+message AlertsProfile {
+    // MEMO: IF YOU ADD SOMETHING HERE ADD TO AlertsProfileSettings ALSO
+    // Planning
+    Types.NumericalSetting residualCylinderWarnLevel = 60;
+    Types.NumericalSetting maxAnisometropiaWarnLevel = 61; //not on Argos
+    
+    //Biometry
+    Types.NumericalRangeSetting axialLengthWarnRange = 1;
+    Types.NumericalRangeSetting anteriorChamberDepthWarnRange = 2;
+    Types.NumericalRangeSetting lensThicknessWarnRange = 3;
+    Types.NumericalRangeSetting whiteToWhiteWarnRange = 4;
+
+    Types.NumericalSetting axialLengthDiffWarnLevel = 41;
+    Types.NumericalSetting anteriorChamberDepthDiffWarnLevel = 43;// Hidden?!
+    Types.NumericalSetting lensThicknessDiffWarnLevel = 45; // Hidden?!
+    Types.NumericalSetting whiteToWhiteDiffWarnLevel = 59;
+
+    Types.NumericalSetting cctWarnLevel = 70;
+    Types.NumericalSetting ephithelialThicknessWarnLevel = 71; //not on Argos
+
+    //Keratometry
+    //Types.NumericalRangeSetting averageKmPowerWarnRange = 102;
+    Types.NumericalRangeSetting anteriorKWarnRange = 11;
+    Types.NumericalRangeSetting posteriorKWarnRange = 13;
+    Types.NumericalRangeSetting anteriorCylinderWarnRange = 15;
+    Types.NumericalRangeSetting posteriorCylinderWarnRange = 17;
+
+    Types.NumericalSetting kmPowerDiffWarnLevel = 100;
+    Types.NumericalSetting astigmatismCylWarnLevel = 101;
+    Types.NumericalSetting diffKmTkmWarnLevel = 103; //not on Argos
+    Types.NumericalSetting irregularAstigmatismWarnLevel = 104; //not on Argos
+    Types.NumericalSetting alternateKeratometryPowerDiffWarnLevel = 93; //not on Argos
+
+    Types.NumericalSetting anteriorKDiffWarnLevel = 51;// Hidden?!
+    Types.NumericalSetting posteriorKDiffWarnLevel = 53;// Hidden?!
+    Types.NumericalSetting anteriorCylinderDiffWarnLevel = 55;// Hidden?!
+    Types.NumericalSetting posteriorCylinderDiffWarnLevel = 57;// Hidden?!
+    
+    // Wave Front
+    Types.NumericalSetting wavefrontTotalHOAWarnLevel = 31; //not on Argos
+    Types.NumericalSetting wavefrontCornealSphericalAbberationWarnLevel = 32; //not on Argos
+    Types.NumericalSetting wavefrontComaWarnLevel = 33; //not on Argos
+
+    
+    // Tear Film
+    Types.NumericalSetting firstTFBUTWarnLevel = 80; //not on Argos
+    Types.NumericalSetting averageTFBUTWarnLevel = 81; //not on Argos
+
+
+    // Other
+    Types.NumericalSetting angleKappaWarnLevel = 21;
+    Types.NumericalSetting angleKappaAlertLevel = 22;
+    Types.NumericalSetting angleAlphaWarnLevel = 25;
+    Types.NumericalSetting angleAlphaAlertLevel = 26;
+    Types.NumericalSetting chordMuWarnLevel = 27;
+    Types.NumericalSetting photopicPupilDiameterWarnLevel = 28;
+
+    Types.SettingInfo info = 400;
+}
+

@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package com.protobufFactory.TearFilm;
+
+import "CoreTypes.proto";
+import "Image.proto";
+
+message BlinkEvent {
+    uint64 startTimestamp = 1;      //start of the eye closing
+    uint64 closureTimestamp = 3;    //moment of maximum eye closure
+    uint64 endTimestamp = 2;        //end of eye re-opening
+
+    Types.Parameter completeness = 5;    //measure of how complete the blink event is (percentage)
+}
+
+message TearFilmMetrics {
+    Types.Parameter averageBreakupTime = 1;
+    Types.Parameter firstBreakupTime = 3;
+    Types.Parameter breakupArea = 5;
+}
+
+message BlinkMetrics {
+    Types.Parameter averageBlinkInterval = 1;
+    Types.Parameter maximumBlinkInterval = 2;
+    Types.Parameter blinkRate = 5;                            //Blinks per min
+    Types.Parameter partialBlinkingRate = 7;                  //ratio of partial blinks to all blinks
+    Types.Parameter averageBlinkCompleteness = 8;             //mean completeness of all blink events
+}
+
+message BlinkAnalysis {
+    Types.ImageSet sequence = 1;
+    Types.Quality sequenceQuality = 2;
+    repeated BlinkEvent blinks = 3;
+}
+
+message TearFilmAnalysis {
+    message TBUEvent {
+        uint64 startTimestamp = 1;
+
+        oneof _area {
+            Types.Polygon2D cartesianArea = 10;
+            Types.PolarPolygon polarArea = 11;
+        }
+    }
+    message TBUDescriptor {
+        message PolarGrid {
+            Types.Point2D center = 8;
+            Types.Range radius = 1;
+            Types.Range angle = 2;
+            int32 radiusResolution = 5;
+            int32 angleResolution = 6;
+
+            repeated Types.Parameter values = 10;
+        }
+
+        uint64 timestamp = 1;
+        PolarGrid gridMarks = 2;       
+    }
+
+    message TBUAnalysis {
+        Types.ImageSet sequence = 10;
+        Types.Quality sequenceQuality = 11;
+        repeated TBUEvent events = 16;
+        repeated TBUDescriptor descriptors = 18;
+        BlinkEvent analysisStart = 12;
+        BlinkEvent analysisEnd = 14;
+    }
+
+
+
+    TBUAnalysis xCam = 1;
+    TBUAnalysis lCam = 2;
+    TBUAnalysis rCam = 3;
+}
+
+message RelativeDimension {
+    double width = 1; 
+    double height = 2; 
+}
+
+message RelativePosition {
+    double x = 1; 
+    double y = 2; 
+}
+
+message Mark {
+    RelativeDimension relativeDimension = 1;
+    RelativePosition relativePosition = 2;
+    oneof _shapes {
+        Types.Ellipse2D ellipse = 3;
+        Types.Polygon2D poligon = 5;
+    }
+}
+
+message Annotation {
+    Mark mark = 1;
+    Types.Note note = 2;
+}
+
+message VolumeView {
+    Types.Point3D cameraPos = 1;
+    Types.Vector3D cameraOrientation = 2;
+}
+
+message SliceView {
+	Types.Axis axis = 3;
+	Types.Point3D rotation = 5;
+	Types.Point3D translation = 7;
+}
+
+message VideoView {
+    int32 frame = 1; 
+}
+
+message AnnotatedView {
+    repeated Annotation annotations = 1;
+    oneof _view {
+        VolumeView view3D = 10;
+        SliceView viewSlice = 11;
+        VideoView viewVideo = 12;
+    }
+}
+
+message VideoAnnotations {
+    message AnnotatedView {
+        repeated Annotation annotations = 1;
+        VideoView view = 2;
+    }
+    Types.Identifier videoId = 1;
+    repeated AnnotatedView annotatedViews = 2;
+}
+
+message VolumeAnnotations {
+    message AnnotatedView {
+        repeated Annotation annotations = 1;
+        oneof _view {
+            VolumeView volumeView = 2;
+            SliceView sliceView = 3;
+        }
+    }
+    Types.Identifier volumeId = 1;
+    repeated AnnotatedView annotatedViews = 2;
+}

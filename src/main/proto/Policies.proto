@@ -1,0 +1,188 @@
+syntax = "proto3";
+
+package com.protobufFactory.Formulas;
+
+import "IolFormulas.proto";
+import "IncFormulas.proto";
+import "ArcFormulas.proto";
+import "SiaFormulas.proto";
+import "CoreTypes.proto";
+import "Ophthalmic.proto";
+
+//-------------------------------------------------------------------------------------------------
+//! Policies are meta-algorithms for determining parameters and/or formulas with which the actual 
+//! Planning is going to be conducted.
+//! Policy choices are unlikely to change often for a given user, and the choice is not dependent 
+//! on individual cases, rather on long-term shaped preferences
+
+enum AfsPolicy {   //ArcFormulaSelection Policy
+    NoAfs = 0;
+    UserDefaultArcFormula = 1;
+}
+
+message AfsPolicyParameters {
+    ArcFormula userDefaultFormula = 1;
+    Types.Identifier userDefaultNomogramId = 2;
+
+    repeated ArcFormulaParameters preferredNomograms = 5;
+    repeated ArcFormula preferredFormulas = 6; 
+    ArcFormulaParameters laserArcsParameters = 7;
+
+    ArcFormulaParameters alconNomogramParameters = 8;
+}
+
+enum CfsPolicy {   //CylFormulaSelection Policy
+    NoCfs = 0;
+    SeqFormulaBased = 1;
+    UserDefaultCylFormula = 3;
+}
+
+message CfsPolicyParameters {
+    IolFormula userDefaultFormula = 1;
+
+    repeated IolFormula preferredFormulas = 20;
+}
+
+enum IfsPolicy {   //IncisionFormulaSelection Policy
+    NoIfs = 0;
+
+    HonorIncFormulaFirst = 1;       //if a formula is incompatible with user specified incision, 
+                                    //then formula is dropped
+    HonorIncConstraintsFirst = 2;   //if a formula is incompatible with user specified incision,
+                                    //then incision is defined by the formula
+}
+
+message IfsPolicyParameters {
+    IncFormula preferredIncFormulaOD = 1;
+    IncFormula preferredIncFormulaOS = 3;
+}
+
+enum SfsPolicy {   //SeqFormulaSelection Policy
+    NoSfs = 0;
+    UserDefaultFormula = 1;
+    AxialLengthBased = 4;
+    RefractionBased = 6;
+}
+
+message SfsPolicyParameters {
+    message Rule {
+        //conditional
+        Types.Range range = 1;
+        //consequent
+        IolFormula formula = 2;
+    }
+    message AxialLengthRules {
+        repeated Rule rules = 1;
+    }
+    message RefractionRules {
+        repeated Rule rules = 1;
+    }
+
+    enum KeratometryPreference {
+        NoKeratometryPreference = 0;
+        AnteriorKPreference = 1;
+        AnteriorKOnly = 2;
+        TotalKPreference = 3;
+        TotalKOnly = 4;
+    }
+
+    enum AxialLengthPreference {
+        NoAxialLengthPreference = 0;
+        NALPreference = 1;
+        NALOnly = 2;
+        SALPreference = 3;
+        SALOnly = 4;
+    }
+
+    IolFormula userDefaultFormula = 1;
+    IolFormula userDefaultPostRefractiveFormula = 3;
+    IolFormula userDefaultTouchUpFormula = 5;
+    IolFormula userDefaultPiggybackFormula = 7;
+    IolFormula userDefaultKeratoconusFormula = 9;
+    IolFormula userDefaultExchangeFormula = 11;
+
+    AxialLengthRules axialLengthRules = 10;
+    RefractionRules refractionRules = 12;
+
+    repeated IolFormula preferredFormulas = 20;
+
+    KeratometryPreference keratometryPreference = 33;
+    AxialLengthPreference axialLengthPreference = 34;
+}
+
+enum LmsPolicy {  //LensModelSelection Policy
+    NoLms = 0;
+}
+
+message LmsPolicyParameters {
+}
+
+enum StsPolicy {  //SurgeryTypeSelection Policy
+    NoSts = 0;
+}
+
+message StsPolicyParameters {
+}
+
+enum LpsPolicy {  //LensPlacementSelection Policy
+    NoLps = 0;
+}
+
+message LpsPolicyParameters {
+}
+
+enum SpsPolicy {  //Iol Seq Power Selection Policy
+    NoSps = 0;
+    Closest = 1;
+    ClosestMyopic = 2;
+}
+
+message SpsPolicyParameters {
+    Types.Integer powerModelsAboveRecommended = 1;
+    Types.Integer powerModelsBelowRecommended = 3;
+}
+
+enum CpsPolicy {  //Iol Cyl Power Selection Policy
+    NoCps = 0;
+    ClosestCyl = 1;
+    ClosestCylNoAxisFlip = 2;
+}
+
+message CpsPolicyParameters {    
+    Types.Integer toricModelsAroundRecommended = 1;
+}
+
+enum ApsPolicy {  //Arc Power Selection Policy !!?Combine with CpsPolicy?!!
+    NoAps = 0;
+}
+
+message ApsPolicyParameters {
+}
+
+enum TrsPolicy {  //Target Refraction Selection Policy
+    NoTrs = 0;
+    UserDefaultTrs = 1;
+}
+
+message TrsPolicyParameters {
+    Types.Refraction userDefaultTargetRx = 1;
+}
+
+enum XfsPolicy {   //IncisionModelSelection Policy: 
+    NoXfs = 0;
+}
+
+message XfsPolicyParameters {
+    SiaFormula formula = 1;
+}
+
+enum RmsPolicy {    //CapsuloRhexisModelSelection Policy:
+    NoRms = 0;
+    UserDefaultRhexis = 1;
+    NoRhexis = 2;
+}
+
+message RmsPolicyParameters {
+    Types.Anchor userDefaultPosition = 1;
+    Types.Real userDefaultSize = 2;
+}

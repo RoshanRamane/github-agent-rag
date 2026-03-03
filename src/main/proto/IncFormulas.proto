@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package com.protobufFactory.Formulas;
+
+import "CoreTypes.proto";
+import "Ophthalmic.proto";
+import "IolFormulas.proto";
+import "ArcFormulas.proto";
+
+//! Incision Formulas act upon given patient data, and possibly lens characteristics,
+//! and output the primary incision characteristics, width and position
+enum IncFormula {
+    NoIncisionFormula = 0;
+    IncisionOptimization = 1;           //residual refraction minimization in combination with specified IOL
+    IncisionUserDefined = 2;
+    IncisionSteepDefined = 3;           //incision on steep axis of astigmatism
+}
+
+message IncOptimizationParameters {       
+}
+
+message IncUserDefinedParameters {
+    message Rule {
+        //conditional
+        Types.OdOs eye = 3;
+        repeated Types.Identifier excludedLensModels = 4;       //if specified, restricts the rule to non-excluded lens models
+        //consequent
+        Types.Parameter position = 1;
+        Types.Parameter width = 2;
+    }
+    repeated Rule rules = 1;
+}
+
+message IncSteepDefinedParameters {
+    message Rule {
+        //conditional
+        Types.OdOs eye = 3;
+        //consequent
+        Types.Parameter width = 5;
+    }
+    repeated Rule rules = 1;
+}
+
+message IncConstraints {
+    message Rule {
+        //conditional
+        Types.OdOs eye = 3;
+        oneof _formula {
+            IolFormula iolCylFormula = 4;
+            ArcFormula arcFormula = 5;
+        }
+        //consequent
+        Types.Parameter position = 1;
+        Types.Parameter width = 2;
+    }
+    repeated Rule rules = 1;
+}
+
+message IncFormulaParameters {
+    oneof _values {
+        IncOptimizationParameters optimization = 1;
+        IncUserDefinedParameters userDefined = 2;
+        IncSteepDefinedParameters steepDefined = 3;
+    }
+}
